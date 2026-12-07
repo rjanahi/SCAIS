@@ -14,22 +14,25 @@ using static System.Collections.Specialized.BitVector32;
 
 
 
-public class CoursePlan : Subject {
+public class CoursePlan : Subject
+{
 
-	private int planId;
-	private DateTime submitDate;
-	private string status;
-	private string adviserRemarks;
-	public CoursePlanItem m_CoursePlanItem;
-	public Semester m_Semester;
+    private int planId;
+    private DateTime submitDate;
+    private string status;
+    private string adviserRemarks;
+    public CoursePlanItem m_CoursePlanItem;
+    public Semester m_Semester;
 
-	public CoursePlan(){
+    public CoursePlan()
+    {
 
-	}
+    }
 
-	~CoursePlan(){
+    ~CoursePlan()
+    {
 
-	}
+    }
 
     public int PlanId
     {
@@ -74,20 +77,23 @@ public class CoursePlan : Subject {
 
 
 
-    public override string GetStatus(){
+    public override string GetStatus()
+    {
 
-		return "";
-	}
+        return "";
+    }
 
-	/// 
-	/// <param name="newStatus"></param>
-	public void SetStatus(string newStatus){
+    /// 
+    /// <param name="newStatus"></param>
+    public void SetStatus(string newStatus)
+    {
 
-	}
+    }
 
-	protected override int GetPlanId(){
+    protected override int GetPlanId()
+    {
 
-		return 0;
-	}
+        return 0;
+    }
 
 }//end CoursePlan

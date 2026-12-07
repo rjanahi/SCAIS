@@ -13,20 +13,23 @@ using System.IO;
 
 
 
-public class CourseRequisite {
+public class CourseRequisite
+{
 
-	private int requisiteId;
-	private string requisiteType;
-	public Course course;
-	public Course requiredCourse;
+    private int requisiteId;
+    private string requisiteType;
+    public Course course;
+    public Course requiredCourse;
 
-	public CourseRequisite(){
+    public CourseRequisite()
+    {
 
-	}
+    }
 
-	~CourseRequisite(){
+    ~CourseRequisite()
+    {
 
-	}
+    }
 
     public int RequisiteId
     {

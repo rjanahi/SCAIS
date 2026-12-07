@@ -13,22 +13,25 @@ using System.IO;
 
 
 
-public class Student : User {
+public class Student : User
+{
 
-	private string studentNo;
-	private int yearLevel;
-	private double gpa;
-	public CoursePlan m_CoursePlan;
-	public Specialization m_Specialization;
-	public Enrollment m_Enrollment;
+    private string studentNo;
+    private int yearLevel;
+    private double gpa;
+    public CoursePlan m_CoursePlan;
+    public Specialization m_Specialization;
+    public Enrollment m_Enrollment;
 
-	public Student(){
+    public Student()
+    {
 
-	}
+    }
 
-	~Student(){
+    ~Student()
+    {
 
-	}
+    }
 
     public string StudentNo
     {
@@ -55,47 +58,54 @@ public class Student : User {
         get { return gpa; }
         set
         {
-            if (!double.IsNaN(value)  &&
+            if (!double.IsNaN(value) &&
                 value >= 0 && value <= 4.0)
                 gpa = value;
         }
     }
 
 
-    public List<Enrollment> ViewAcademicRecord(){
+    public List<Enrollment> ViewAcademicRecord()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	public List<Enrollment> ViewCourseStatus(){
+    public List<Enrollment> ViewCourseStatus()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	public List<Course> ViewEligibleCourses(){
+    public List<Course> ViewEligibleCourses()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	/// 
-	/// <param name="p"></param>
-	public void SubmitCoursePlan(CoursePlan p){
+    /// 
+    /// <param name="p"></param>
+    public void SubmitCoursePlan(CoursePlan p)
+    {
 
-	}
+    }
 
-	public CoursePlan ViewApprovedCourses(){
+    public CoursePlan ViewApprovedCourses()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	public List<Notification> ViewNotifications(){
+    public List<Notification> ViewNotifications()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	public string ViewAdviserRemarks(){
+    public string ViewAdviserRemarks()
+    {
 
-		return "";
-	}
+        return "";
+    }
 
 }//end Student

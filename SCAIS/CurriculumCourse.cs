@@ -13,20 +13,23 @@ using System.IO;
 
 
 
-public class CurriculumCourse {
+public class CurriculumCourse
+{
 
-	private int curriculumId;
-	private string courseType;
-	private int recommendedYear;
-	public Course m_Course;
+    private int curriculumId;
+    private string courseType;
+    private int recommendedYear;
+    public Course m_Course;
 
-	public CurriculumCourse(){
+    public CurriculumCourse()
+    {
 
-	}
+    }
 
-	~CurriculumCourse(){
+    ~CurriculumCourse()
+    {
 
-	}
+    }
 
     public int CurriculumId
     {

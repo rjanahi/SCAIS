@@ -14,20 +14,23 @@ using System.Text;
 
 
 
-public class Notification {
+public class Notification
+{
 
-	private int notificationId;
-	private string message;
-	private DateTime dateSent;
-	private bool isRead;
+    private int notificationId;
+    private string message;
+    private DateTime dateSent;
+    private bool isRead;
 
-	public Notification(){
+    public Notification()
+    {
 
-	}
+    }
 
-	~Notification(){
+    ~Notification()
+    {
 
-	}
+    }
 
     public int NotificationId
     {
@@ -65,8 +68,9 @@ public class Notification {
         set { isRead = value; }
     }
 
-    public void MarkAsRead(){
+    public void MarkAsRead()
+    {
 
-	}
+    }
 
 }//end Notification

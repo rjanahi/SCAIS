@@ -13,34 +13,37 @@ using System.IO;
 
 
 
-public class CoursePlanItem {
+public class CoursePlanItem
+{
 
-	private int planItemId;
-	private bool isRecommended;
-	public Course m_Course;
+    private int planItemId;
+    private bool isRecommended;
+    public Course m_Course;
 
-	public CoursePlanItem(){
+    public CoursePlanItem()
+    {
 
-	}
+    }
 
-	~CoursePlanItem(){
+    ~CoursePlanItem()
+    {
 
-	}
+    }
 
-	public int PlanItemId
-	{
-		get { return planItemId; }
-		set
-		{
-			if (value > 0)
-				planItemId = value;
-		}
-	}
+    public int PlanItemId
+    {
+        get { return planItemId; }
+        set
+        {
+            if (value > 0)
+                planItemId = value;
+        }
+    }
 
     public bool IsRecommended
     {
         get { return isRecommended; }
-        set{ isRecommended = value; }
+        set { isRecommended = value; }
     }
 
 }//end CoursePlanItem

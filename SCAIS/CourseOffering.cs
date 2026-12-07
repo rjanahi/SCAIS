@@ -13,21 +13,24 @@ using System.IO;
 
 
 
-public class CourseOffering {
+public class CourseOffering
+{
 
-	private int offeringId;
-	private string section;
-	private int capacity;
-	public Course m_Course;
-	public Semester m_Semester;
+    private int offeringId;
+    private string section;
+    private int capacity;
+    public Course m_Course;
+    public Semester m_Semester;
 
-	public CourseOffering(){
+    public CourseOffering()
+    {
 
-	}
+    }
 
-	~CourseOffering(){
+    ~CourseOffering()
+    {
 
-	}
+    }
 
 
     public int OfferingId
@@ -61,9 +64,10 @@ public class CourseOffering {
     }
 
 
-    public bool HasSeats(){
+    public bool HasSeats()
+    {
 
-		return false;
-	}
+        return false;
+    }
 
 }//end CourseOffering

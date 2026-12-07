@@ -13,20 +13,23 @@ using System.IO;
 
 
 
-public class Semester {
+public class Semester
+{
 
-	private int semesterId;
-	private string name;
-	private int year;
-	private DateTime startDate;
+    private int semesterId;
+    private string name;
+    private int year;
+    private DateTime startDate;
 
-	public Semester(){
+    public Semester()
+    {
 
-	}
+    }
 
-	~Semester(){
+    ~Semester()
+    {
 
-	}
+    }
 
     public int SemesterId
     {

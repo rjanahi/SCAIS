@@ -13,37 +13,43 @@ using System.IO;
 
 
 
-public abstract class Subject {
+public abstract class Subject
+{
 
-	private List<IObserver> observers;
-	public IObserver m_IObserver;
+    private List<IObserver> observers;
+    public IObserver m_IObserver;
 
-	public Subject(){
+    public Subject()
+    {
 
-	}
+    }
 
-	~Subject(){
+    ~Subject()
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="o"></param>
-	public void Attach(IObserver o){
+    /// 
+    /// <param name="o"></param>
+    public void Attach(IObserver o)
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="o"></param>
-	public void Detach(IObserver o){
+    /// 
+    /// <param name="o"></param>
+    public void Detach(IObserver o)
+    {
 
-	}
+    }
 
-	public void Notify(){
+    public void Notify()
+    {
 
-	}
+    }
 
-	protected abstract int GetPlanId();
+    protected abstract int GetPlanId();
 
-	public abstract string GetStatus();
+    public abstract string GetStatus();
 
 }//end Subject

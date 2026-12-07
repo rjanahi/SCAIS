@@ -13,21 +13,24 @@ using System.IO;
 
 
 
-public class Course {
+public class Course
+{
 
-	private int courseId;
-	private string courseCode;
-	private string title;
-	private int creditHours;
-	private string description;
+    private int courseId;
+    private string courseCode;
+    private string title;
+    private int creditHours;
+    private string description;
 
-	public Course(){
+    public Course()
+    {
 
-	}
+    }
 
-	~Course(){
+    ~Course()
+    {
 
-	}
+    }
 
     public int CourseId
     {
@@ -80,14 +83,16 @@ public class Course {
     }
 
 
-    public List<Course> GetPrerequisites(){
+    public List<Course> GetPrerequisites()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
-	public List<Course> GetCorequisites(){
+    public List<Course> GetCorequisites()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
 }//end Course

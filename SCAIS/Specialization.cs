@@ -13,20 +13,23 @@ using System.IO;
 
 
 
-public class Specialization {
+public class Specialization
+{
 
-	private int specializationId;
-	private string name;
-	private string description;
-	public CurriculumCourse m_CurriculumCourse;
+    private int specializationId;
+    private string name;
+    private string description;
+    public CurriculumCourse m_CurriculumCourse;
 
-	public Specialization(){
+    public Specialization()
+    {
 
-	}
+    }
 
-	~Specialization(){
+    ~Specialization()
+    {
 
-	}
+    }
 
     public int SpecializationId
     {
@@ -58,9 +61,10 @@ public class Specialization {
         }
     }
 
-    public List<CurriculumCourse> GetCurriculum(){
+    public List<CurriculumCourse> GetCurriculum()
+    {
 
-		return null;
-	}
+        return null;
+    }
 
 }//end Specialization

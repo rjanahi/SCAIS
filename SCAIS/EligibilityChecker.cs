@@ -23,70 +23,91 @@ public class EligibilityChecker {
 
 	}
 
-	/// 
-	/// <param name="s"></param>
-	/// <param name="c"></param>
-	public bool IsEligible(Student student, Course course){
+    /// 
+    /// <param name="s"></param>
+    /// <param name="c"></param>
 
-		//Validate student and course
+    public bool IsEligible(Student student, Course course)
+    {
+        // Perform eligibility validation.
+        var result = CheckEligibility(student, course);
+
+        // Return whether the student is eligible.
+        return result.IsEligible;
+    }
+
+    public string GetWarning(Student student, Course course)
+    {
+        // Perform the same eligibility validation.
+        var result = CheckEligibility(student, course);
+
+        // Return the reason if the course is not eligible.
+        return result.Warning;
+    }
+
+    //prepares the student's academic information
+    private (bool IsEligible, string Warning) CheckEligibility(
+        Student student,
+        Course course)
+    {
+        // Validate student and course.
         if (student == null || course == null)
-            return false;
+            return (false, "Invalid student or course.");
 
-        //Get the students academic record
+        // Retrieve the student's academic record.
         List<Enrollment> academicRecord = student.ViewAcademicRecord();
 
-        //Get the pre- and co-requisites.
+        // Retrieve prerequisites and corequisites.
         List<Course> prerequisites = course.GetPrerequisites();
         List<Course> corequisites = course.GetCorequisites();
 
-        //Make sure the required lists are not null
+        // Check whether the required information is available.
         if (academicRecord == null ||
             prerequisites == null ||
             corequisites == null)
-            return false;
+        {
+            return (false, "Course eligibility cannot be verified.");
+        }
 
-        //List to hold all completed course id's
+        // Store successfully completed course IDs.
         List<int> completedCourseIds = new List<int>();
 
-        //Get all courses completed by the student
+
         foreach (Enrollment enrollment in academicRecord)
         {
-            //Skip null enrollment
             if (enrollment == null)
-                return false;
+                return (false, "Invalid enrollment information.");
 
-            //If student didnt pass yet skip
-            if (!enrollment.IsPassed())
-                continue;
-
-            //Get the course offering associated with the enrollment
+            // Validate the enrollment's course relationship.
             CourseOffering offering = enrollment.m_CourseOffering;
 
             if (offering == null || offering.m_Course == null)
-                return false;
+                return (false, "Missing course information.");
 
-            //Get the courseId
             int completedCourseId = offering.m_Course.CourseId;
 
-            //If the student didnt complete teh course
             if (completedCourseId <= 0)
-                return false;
+                return (false, "Invalid course ID.");
 
-            //Avoid duplicate courseId's.
+            // Only consider courses successfully passed.
+            if (!enrollment.IsPassed())
+                continue;
+
+            // Avoid adding duplicate course IDs.
             if (!completedCourseIds.Contains(completedCourseId))
-            {
                 completedCourseIds.Add(completedCourseId);
-            }
         }
 
-        //TODO: Retrieve all courses selected in the student's proposed course plan
+        // TODO: Retrieve planned course IDs when
+        // course-plan data access is available.
+        //
+        // Corequisite validation requires the actual selected courses
 
-        //TODO: Corequisite validation requires the actual planned courses.
+        return (false, "Course plan information is not yet available.");
+    }
 
-        return false;
-	}
-
-    public (bool isEligible, string warning) ValidateCourse(
+    //checks whether the student is eligible to take a course
+    public (bool IsEligible, string Warning) ValidateCourse(
         Course course,
         List<int> completedCourseIds,
         List<Course> prerequisites,
@@ -150,13 +171,5 @@ public class EligibilityChecker {
 
     }
 
-
-    /// 
-    /// <param name="s"></param>
-    /// <param name="c"></param>
-    public string GetWarning(Student s, Course c){
-
-		return "";
-	}
 
 }//end EligibilityChecker
