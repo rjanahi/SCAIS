@@ -13,31 +13,96 @@ using System.IO;
 
 
 
-public abstract class User {
+public abstract class User
+{
 
-	private int userId;
-	private string fullName;
-	private string email;
-	private string username;
-	private string password;
-	private string role;
-	public Notification m_Notification;
+    private int userId;
+    private string fullName;
+    private string email;
+    private string username;
+    private string password;
+    private string role;
+    public Notification m_Notification;
 
-	public User(){
+    public User(
+        int userId,
+        string fullName,
+        string email,
+        string username,
+        string role)
+    {
+        UserId = userId;
+        FullName = fullName;
+        Email = email;
+        Username = username;
+        Role = role;
+    }
 
-	}
+    public User()
+    {
 
-	~User(){
+    }
 
-	}
 
-	public bool Login(){
+    public int UserId
+    {
+        get { return userId; }
+        set
+        {
+            if (value > 0)
+                userId = value;
+        }
+    }
 
-		return false;
-	}
+    public string FullName
+    {
+        get { return fullName; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                fullName = value.Trim();
+        }
+    }
 
-	public void Logout(){
+    public string Email
+    {
+        get { return email; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && value.Contains("@"))
+                email = value.Trim();
+        }
+    }
 
-	}
+    public string Username
+    {
+        get { return username; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                username = value.Trim();
+        }
+    }
+
+    public string Role
+    {
+        get { return role; }
+        protected set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                role = value;
+        }
+    }
+
+    public bool Login()
+    {
+
+        return false;
+    }
+
+    public void Logout()
+    {
+
+    }
 
 }//end User

@@ -25,7 +25,7 @@ public class ConcreteStudentFactory : UserFactory {
 
 	/// 
 	/// <param name="role"></param>
-	public User CreateUser(string role){
+	public override User CreateUser(string role){
 
 		return null;
 	}

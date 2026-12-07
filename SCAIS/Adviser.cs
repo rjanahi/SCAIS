@@ -13,65 +13,107 @@ using System.IO;
 
 
 
-public class Adviser : User {
+public class Adviser : User
+{
 
-	private string staffNo;
-	private string department;
-	private string officeNo;
-	public CoursePlan m_CoursePlan;
-	public Student m_Student;
+    private string staffNo;
+    private string department;
+    private string officeNo;
+    public CoursePlan m_CoursePlan;
+    public Student m_Student;
 
-	public Adviser(){
+    public Adviser()
+    {
 
-	}
+    }
 
-	~Adviser(){
+    ~Adviser()
+    {
 
-	}
+    }
 
-	public List<Student> ViewAssignedAdvisees(){
 
-		return null;
-	}
+    public string StaffNo
+    {
+        get { return staffNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                staffNo = value.Trim();
+        }
+    }
 
-	/// 
-	/// <param name="s"></param>
-	public List<Enrollment> ViewAdviseeHistory(Student s){
+    public string Department
+    {
+        get { return department; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                department = value.Trim();
+        }
+    }
 
-		return null;
-	}
+    public string OfficeNo
+    {
+        get { return officeNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                officeNo = value.Trim();
+        }
+    }
 
-	/// 
-	/// <param name="s"></param>
-	public List<Course> RecommendCourses(Student s){
 
-		return null;
-	}
+    public List<Student> ViewAssignedAdvisees()
+    {
 
-	/// 
-	/// <param name="p"></param>
-	public void ReviewCoursePlan(CoursePlan p){
+        return null;
+    }
 
-	}
+    /// 
+    /// <param name="s"></param>
+    public List<Enrollment> ViewAdviseeHistory(Student s)
+    {
 
-	/// 
-	/// <param name="p"></param>
-	/// <param name="remarks"></param>
-	public void ApproveCoursePlan(CoursePlan p, string remarks){
+        return null;
+    }
 
-	}
+    /// 
+    /// <param name="s"></param>
+    public List<Course> RecommendCourses(Student s)
+    {
 
-	/// 
-	/// <param name="s"></param>
-	public void GenerateProgressionReport(Student s){
+        return null;
+    }
 
-	}
+    /// 
+    /// <param name="p"></param>
+    public void ReviewCoursePlan(CoursePlan p)
+    {
 
-	/// 
-	/// <param name="p"></param>
-	/// <param name="remarks"></param>
-	public void ModifyCoursePlan(CoursePlan p, string remarks){
+    }
 
-	}
+    /// 
+    /// <param name="p"></param>
+    /// <param name="remarks"></param>
+    public void ApproveCoursePlan(CoursePlan p, string remarks)
+    {
+
+    }
+
+    /// 
+    /// <param name="s"></param>
+    public void GenerateProgressionReport(Student s)
+    {
+
+    }
+
+    /// 
+    /// <param name="p"></param>
+    /// <param name="remarks"></param>
+    public void ModifyCoursePlan(CoursePlan p, string remarks)
+    {
+
+    }
 
 }//end Adviser

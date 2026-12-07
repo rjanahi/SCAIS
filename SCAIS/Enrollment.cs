@@ -13,26 +13,82 @@ using System.IO;
 
 
 
-public class Enrollment {
+public class Enrollment
+{
 
-	private int studentId;
-	private int enrollmentId;
-	private string grade;
-	private string status;
-	private int offeringId;
-	public CourseOffering m_CourseOffering;
+    private int studentId;
+    private int enrollmentId;
+    private string grade;
+    private string status;
+    private int offeringId;
+    public CourseOffering m_CourseOffering;
 
-	public Enrollment(){
+    public Enrollment()
+    {
 
-	}
+    }
 
-	~Enrollment(){
+    ~Enrollment()
+    {
 
-	}
+    }
 
-	public bool IsPassed(){
+    public int StudentId
+    {
+        get { return studentId; }
+        set
+        {
+            if (value > 0)
+                studentId = value;
+        }
+    }
 
-		return false;
-	}
+    public int EnrollmentId
+    {
+        get { return enrollmentId; }
+        set
+        {
+            if (value > 0)
+                enrollmentId = value;
+        }
+    }
+
+    public string Grade
+    {
+        get { return grade; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                grade = value.Trim();
+        }
+    }
+
+    public string Status
+    {
+        get { return status; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                status = value.Trim();
+        }
+    }
+
+    public int OfferingId
+    {
+        get { return offeringId; }
+        set
+        {
+            if (value > 0)
+                offeringId = value;
+        }
+    }
+
+
+    public bool IsPassed()
+    {
+
+        return false;
+    }
+
 
 }//end Enrollment

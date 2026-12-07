@@ -13,57 +13,78 @@ using System.IO;
 
 
 
-public class Administrator : User {
+public class Administrator : User
+{
 
-	private string staffNo;
+    private string staffNo;
 
-	public Administrator(){
+    public Administrator()
+    {
 
-	}
+    }
 
-	~Administrator(){
+    ~Administrator()
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="u"></param>
-	public void ManageUserAccount(User u){
+    public string StaffNo
+    {
+        get { return staffNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                staffNo = value.Trim();
+        }
+    }
 
-	}
 
-	/// 
-	/// <param name="c"></param>
-	public void ManageCourse(Course c){
+    /// 
+    /// <param name="u"></param>
+    public void ManageUserAccount(User u)
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="r"></param>
-	public void DefineRequisite(CourseRequisite r){
+    /// 
+    /// <param name="c"></param>
+    public void ManageCourse(Course c)
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="s"></param>
-	/// <param name="a"></param>
-	public void AssignAdvisee(Student s, Adviser a){
+    /// 
+    /// <param name="r"></param>
+    public void DefineRequisite(CourseRequisite r)
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="o"></param>
-	public void DefineCourseOffering(CourseOffering o){
+    /// 
+    /// <param name="s"></param>
+    /// <param name="a"></param>
+    public void AssignAdvisee(Student s, Adviser a)
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="sp"></param>
-	public void MaintainSpecialization(Specialization sp){
+    /// 
+    /// <param name="o"></param>
+    public void DefineCourseOffering(CourseOffering o)
+    {
 
-	}
+    }
 
-	public void GenerateAdminReport(){
+    /// 
+    /// <param name="sp"></param>
+    public void MaintainSpecialization(Specialization sp)
+    {
 
-	}
+    }
+
+    public void GenerateAdminReport()
+    {
+
+    }
 
 }//end Administrator
