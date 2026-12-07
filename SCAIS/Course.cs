@@ -29,7 +29,58 @@ public class Course {
 
 	}
 
-	public List<Course> GetPrerequisites(){
+    public int CourseId
+    {
+        get { return courseId; }
+        set
+        {
+            if (value > 0)
+                courseId = value;
+        }
+    }
+
+    public string CourseCode
+    {
+        get { return courseCode; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                courseCode = value.Trim();
+        }
+    }
+
+    public string Title
+    {
+        get { return title; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                title = value.Trim();
+        }
+    }
+
+    public int CreditHours
+    {
+        get { return creditHours; }
+        set
+        {
+            if (value > 0)
+                creditHours = value;
+        }
+    }
+
+    public string Description
+    {
+        get { return description; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                description = value.Trim();
+        }
+    }
+
+
+    public List<Course> GetPrerequisites(){
 
 		return null;
 	}

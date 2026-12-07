@@ -8,8 +8,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.IO;
+using System.Text;
+using static System.Collections.Specialized.BitVector32;
 
 
 
@@ -30,7 +31,50 @@ public class CoursePlan : Subject {
 
 	}
 
-	public string GetStatus(){
+    public int PlanId
+    {
+        get { return planId; }
+        set
+        {
+            if (value > 0)
+                planId = value;
+        }
+    }
+
+    public DateTime SubmitDate
+    {
+        get { return submitDate; }
+        set
+        {
+            if (value >= DateTime.Today)
+                submitDate = value;
+        }
+    }
+
+    public string Status
+    {
+        get { return status; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                status = value.Trim();
+        }
+    }
+
+    public string AdviserRemarks
+    {
+        get { return adviserRemarks; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                adviserRemarks = value.Trim();
+        }
+    }
+
+
+
+
+    public override string GetStatus(){
 
 		return "";
 	}
@@ -41,7 +85,7 @@ public class CoursePlan : Subject {
 
 	}
 
-	protected int GetPlanId(){
+	protected override int GetPlanId(){
 
 		return 0;
 	}

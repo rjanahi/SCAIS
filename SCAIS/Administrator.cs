@@ -25,9 +25,20 @@ public class Administrator : User {
 
 	}
 
-	/// 
-	/// <param name="u"></param>
-	public void ManageUserAccount(User u){
+    public string StaffNo
+    {
+        get { return staffNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                staffNo = value.Trim();
+        }
+    }
+
+
+    /// 
+    /// <param name="u"></param>
+    public void ManageUserAccount(User u){
 
 	}
 

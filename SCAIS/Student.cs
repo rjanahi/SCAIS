@@ -30,7 +30,39 @@ public class Student : User {
 
 	}
 
-	public List<Enrollment> ViewAcademicRecord(){
+    public string StudentNo
+    {
+        get { return studentNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                studentNo = value.Trim();
+        }
+    }
+
+    public int YearLevel
+    {
+        get { return yearLevel; }
+        set
+        {
+            if (value > 0)
+                yearLevel = value;
+        }
+    }
+
+    public double GPA
+    {
+        get { return gpa; }
+        set
+        {
+            if (!double.IsNaN(value)  &&
+                value >= 0 && value <= 4.0)
+                gpa = value;
+        }
+    }
+
+
+    public List<Enrollment> ViewAcademicRecord(){
 
 		return null;
 	}

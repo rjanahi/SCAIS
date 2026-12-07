@@ -29,7 +29,39 @@ public class Adviser : User {
 
 	}
 
-	public List<Student> ViewAssignedAdvisees(){
+
+    public string StaffNo
+    {
+        get { return staffNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                staffNo = value.Trim();
+        }
+    }
+
+    public string Department
+    {
+        get { return department; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                department = value.Trim();
+        }
+    }
+
+    public string OfficeNo
+    {
+        get { return officeNo; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                officeNo = value.Trim();
+        }
+    }
+
+
+    public List<Student> ViewAssignedAdvisees(){
 
 		return null;
 	}

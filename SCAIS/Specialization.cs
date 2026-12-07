@@ -28,7 +28,37 @@ public class Specialization {
 
 	}
 
-	public List<CurriculumCourse> GetCurriculum(){
+    public int SpecializationId
+    {
+        get { return specializationId; }
+        set
+        {
+            if (value > 0)
+                specializationId = value;
+        }
+    }
+
+    public string Name
+    {
+        get { return name; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                name = value;
+        }
+    }
+
+    public string Description
+    {
+        get { return description; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                description = value;
+        }
+    }
+
+    public List<CurriculumCourse> GetCurriculum(){
 
 		return null;
 	}

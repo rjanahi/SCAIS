@@ -30,9 +30,79 @@ public class Enrollment {
 
 	}
 
-	public bool IsPassed(){
+    public int StudentId
+    {
+        get { return studentId; }
+        set
+        {
+            if (value > 0)
+                studentId = value;
+        }
+    }
 
-		return false;
-	}
+    public int EnrollmentId
+    {
+        get { return enrollmentId; }
+        set
+        {
+            if (value > 0)
+                enrollmentId = value;
+        }
+    }
+
+    public string Grade
+    {
+        get { return grade; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                grade = value.Trim();
+        }
+    }
+
+    public string Status
+    {
+        get { return status; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                status = value.Trim();
+        }
+    }
+
+    public int OfferingId
+    {
+        get { return offeringId; }
+        set
+        {
+            if (value > 0)
+                offeringId = value;
+        }
+    }
+
+
+    public bool IsPassed()
+    {
+        //Make sure the course is completed
+        if (string.IsNullOrWhiteSpace(Status) ||
+            !Status.Equals("Completed",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        //Make sure it has a grade
+        if (string.IsNullOrWhiteSpace(Grade))
+            return false;
+
+        string finalGrade = Grade.Trim().ToUpperInvariant();
+
+        // Check whether the grade is passing. (A,B,C and D) F will return
+        return finalGrade == "A" ||
+               finalGrade == "B" ||
+               finalGrade == "C" ||
+               finalGrade == "D";
+    }
+
 
 }//end Enrollment

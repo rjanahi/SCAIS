@@ -27,4 +27,20 @@ public class CoursePlanItem {
 
 	}
 
+	public int PlanItemId
+	{
+		get { return planItemId; }
+		set
+		{
+			if (value > 0)
+				planItemId = value;
+		}
+	}
+
+    public bool IsRecommended
+    {
+        get { return isRecommended; }
+        set{ isRecommended = value; }
+    }
+
 }//end CoursePlanItem

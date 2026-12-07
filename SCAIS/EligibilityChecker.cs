@@ -26,15 +26,135 @@ public class EligibilityChecker {
 	/// 
 	/// <param name="s"></param>
 	/// <param name="c"></param>
-	public bool IsEligible(Student s, Course c){
+	public bool IsEligible(Student student, Course course){
 
-		return false;
+		//Validate student and course
+        if (student == null || course == null)
+            return false;
+
+        //Get the students academic record
+        List<Enrollment> academicRecord = student.ViewAcademicRecord();
+
+        //Get the pre- and co-requisites.
+        List<Course> prerequisites = course.GetPrerequisites();
+        List<Course> corequisites = course.GetCorequisites();
+
+        //Make sure the required lists are not null
+        if (academicRecord == null ||
+            prerequisites == null ||
+            corequisites == null)
+            return false;
+
+        //List to hold all completed course id's
+        List<int> completedCourseIds = new List<int>();
+
+        //Get all courses completed by the student
+        foreach (Enrollment enrollment in academicRecord)
+        {
+            //Skip null enrollment
+            if (enrollment == null)
+                return false;
+
+            //If student didnt pass yet skip
+            if (!enrollment.IsPassed())
+                continue;
+
+            //Get the course offering associated with the enrollment
+            CourseOffering offering = enrollment.m_CourseOffering;
+
+            if (offering == null || offering.m_Course == null)
+                return false;
+
+            //Get the courseId
+            int completedCourseId = offering.m_Course.CourseId;
+
+            //If the student didnt complete teh course
+            if (completedCourseId <= 0)
+                return false;
+
+            //Avoid duplicate courseId's.
+            if (!completedCourseIds.Contains(completedCourseId))
+            {
+                completedCourseIds.Add(completedCourseId);
+            }
+        }
+
+        //TODO: Retrieve all courses selected in the student's proposed course plan
+
+        //TODO: Corequisite validation requires the actual planned courses.
+
+        return false;
 	}
 
-	/// 
-	/// <param name="s"></param>
-	/// <param name="c"></param>
-	public string GetWarning(Student s, Course c){
+    public (bool isEligible, string warning) ValidateCourse(
+        Course course,
+        List<int> completedCourseIds,
+        List<Course> prerequisites,
+        List<Course> corequisites,
+        List<int> plannedCourseIds)
+    {
+
+        // Make sure all required data is available.
+        if (course == null ||
+            course.CourseId <= 0 ||
+            completedCourseIds == null ||
+            prerequisites == null ||
+            corequisites == null ||
+            plannedCourseIds == null)
+        {
+            return (false, "Course eligibility cannot be verified.");
+        }
+
+        // Check whether the student already passed this course.
+        if (completedCourseIds.Contains(course.CourseId))
+        {
+            return (false, "Student has already completed this course.");
+        }
+
+        // Check every prerequisite.
+        foreach (Course prerequisite in prerequisites)
+        {
+            if (prerequisite == null || prerequisite.CourseId <= 0)
+            {
+                return (false, "Invalid prerequisite information.");
+            }
+
+            //Missing prerequisite
+            if (!completedCourseIds.Contains(prerequisite.CourseId))
+            {
+                return (false, "Missing prerequisite: " + prerequisite.Title);
+            }
+        }
+
+        // Check every corequisite.
+        foreach (Course corequisite in corequisites)
+        {
+            //Invalid corequisite information.
+            if (corequisite == null || corequisite.CourseId <= 0)
+            {
+                return (false, "Invalid corequisite information.");
+            }
+
+            bool isCompleted = completedCourseIds.Contains(corequisite.CourseId);
+            bool isPlanned = plannedCourseIds.Contains(corequisite.CourseId);
+
+            //Missing corequisite
+            if (!isCompleted && !isPlanned)
+            {
+                return (false, "Missing corequisite: " + corequisite.Title);
+            }
+        }
+
+        //All requirements have been satisfied.
+        return (true, "");
+
+    }
+
+
+    /// 
+    /// <param name="s"></param>
+    /// <param name="c"></param>
+    public string GetWarning(Student s, Course c){
 
 		return "";
 	}

@@ -29,7 +29,39 @@ public class CourseOffering {
 
 	}
 
-	public bool HasSeats(){
+
+    public int OfferingId
+    {
+        get { return offeringId; }
+        set
+        {
+            if (value > 0)
+                offeringId = value;
+        }
+    }
+
+    public string Section
+    {
+        get { return section; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                section = value.Trim();
+        }
+    }
+
+    public int Capacity
+    {
+        get { return capacity; }
+        set
+        {
+            if (value > 0)
+                capacity = value;
+        }
+    }
+
+
+    public bool HasSeats(){
 
 		return false;
 	}

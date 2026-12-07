@@ -8,8 +8,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.IO;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 
 
 
@@ -28,7 +29,43 @@ public class Notification {
 
 	}
 
-	public void MarkAsRead(){
+    public int NotificationId
+    {
+        get { return notificationId; }
+        set
+        {
+            if (value > 0)
+                notificationId = value;
+        }
+    }
+
+    public string Message
+    {
+        get { return message; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                message = value;
+        }
+    }
+
+    public DateTime DateSent
+    {
+        get { return dateSent; }
+        set
+        {
+            if (value >= DateTime.Today)
+                dateSent = value;
+        }
+    }
+
+    public bool IsRead
+    {
+        get { return isRead; }
+        set { isRead = value; }
+    }
+
+    public void MarkAsRead(){
 
 	}
 

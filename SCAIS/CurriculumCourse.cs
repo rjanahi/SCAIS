@@ -28,4 +28,34 @@ public class CurriculumCourse {
 
 	}
 
+    public int CurriculumId
+    {
+        get { return curriculumId; }
+        set
+        {
+            if (value > 0)
+                curriculumId = value;
+        }
+    }
+
+    public string CourseType
+    {
+        get { return courseType; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                courseType = value;
+        }
+    }
+
+    public int RecommendedYear
+    {
+        get { return recommendedYear; }
+        set
+        {
+            if (value > 0)
+                recommendedYear = value;
+        }
+    }
+
 }//end CurriculumCourse

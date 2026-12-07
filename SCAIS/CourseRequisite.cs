@@ -28,4 +28,24 @@ public class CourseRequisite {
 
 	}
 
+    public int RequisiteId
+    {
+        get { return requisiteId; }
+        set
+        {
+            if (value > 0)
+                requisiteId = value;
+        }
+    }
+
+    public string RequisiteType
+    {
+        get { return requisiteType; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                requisiteType = value.Trim();
+        }
+    }
+
 }//end CourseRequisite

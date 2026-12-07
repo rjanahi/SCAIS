@@ -28,4 +28,44 @@ public class Semester {
 
 	}
 
+    public int SemesterId
+    {
+        get { return semesterId; }
+        set
+        {
+            if (value > 0)
+                semesterId = value;
+        }
+    }
+
+    public string Name
+    {
+        get { return name; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                name = value;
+        }
+    }
+
+    public int Year
+    {
+        get { return year; }
+        set
+        {
+            if (value > 0)
+                year = value;
+        }
+    }
+
+    public DateTime StartDate
+    {
+        get { return startDate; }
+        set
+        {
+            if (value >= DateTime.Today)
+                startDate = value;
+        }
+    }
+
 }//end Semester
