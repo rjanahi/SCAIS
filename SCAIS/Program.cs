@@ -16,7 +16,8 @@ namespace SCAIS
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+            // Every user starts at the single login screen, which opens the dashboard for their role.
+            Application.Run(new SCAIS.Forms.LoginForm());
         }
     }
 }
