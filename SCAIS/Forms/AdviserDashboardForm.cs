@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using SCAIS.Reports;
 
 namespace SCAIS.Forms
 {
@@ -10,7 +11,7 @@ namespace SCAIS.Forms
     ///  - Academic History (and specialization)
     ///  - Recommended Courses (eligible courses from EligibilityChecker)
     ///  - Plan Review: approve or modify the submitted course plan with remarks
-    ///  - Reports: course progression reports
+    ///  - Reports: course progression and grade summary reports (any ICourseReport)
     /// The tabs stay disabled until an advisee is selected.
     /// </summary>
     public partial class AdviserDashboardForm : DashboardBaseForm
@@ -27,7 +28,13 @@ namespace SCAIS.Forms
             UiStyle.SetupGrid(gridHistory, "Course", "Grade", "Status");
             UiStyle.SetupGrid(gridRecommended, "Course Code", "Title", "Credits", "Type");
             UiStyle.SetupGrid(gridPlan, "Course Code", "Title", "Credits", "Recommended");
-            UiStyle.SetupGrid(gridReport, "Course", "Status", "Grade");
+            UiStyle.SetupGrid(gridReport); // columns come from the chosen report's table
+
+            // Every report implements ICourseReport, so the picker can hold any of them.
+            cboReport.DisplayMember = "Title";
+            cboReport.Items.Add(new CourseProgressionReport());
+            cboReport.Items.Add(new GradeSummaryReport());
+            cboReport.SelectedIndex = 0;
 
             // The advisee list shows each Student's FullName property.
             lstAdvisees.DisplayMember = "FullName";
@@ -64,7 +71,7 @@ namespace SCAIS.Forms
             LoadHistory();
             LoadRecommendations();
             LoadPlanForReview();
-            gridReport.Rows.Clear();
+            ClearReport();
         }
 
         // ------------------------------------------------------------------
@@ -178,19 +185,34 @@ namespace SCAIS.Forms
         // Reports tab
         // ------------------------------------------------------------------
 
-        private void btnProgressionReport_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Runs the report picked in the list for the selected advisee.
+        /// The screen does not know which report it is: it just calls Build() on the
+        /// ICourseReport, and each report class produces its own table (polymorphism).
+        /// </summary>
+        private void btnGenerateReport_Click(object sender, EventArgs e)
         {
-            gridReport.Rows.Clear();
-            adviser.GenerateProgressionReport(selectedStudent);
-            // TODO(Yousif): ReportGenerator.ProgressionReport returns nothing yet.
-            // Change it (with Reem) to return rows, then show them in gridReport.
+            ICourseReport report = cboReport.SelectedItem as ICourseReport;
+            if (report == null || selectedStudent == null)
+            {
+                return;
+            }
+
+            ReportResult result = report.Build(selectedStudent, adviser.ViewAdviseeHistory(selectedStudent));
+            ClearReport();
+            gridReport.DataSource = result.Table;
+            lblReportSummary.Text = result.Summary;
         }
 
-        private void btnSpecializationReport_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Empties the report grid. The old columns must be removed too, otherwise the grid
+        /// keeps columns from the previous report and shows the next one in the wrong order.
+        /// </summary>
+        private void ClearReport()
         {
-            gridReport.Rows.Clear();
-            // TODO(Yousif): second report - specialization progress
-            // (core vs specialized courses completed / remaining for the selected student).
+            gridReport.DataSource = null;
+            gridReport.Columns.Clear();
+            lblReportSummary.Text = "";
         }
     }
 }

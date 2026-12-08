@@ -104,6 +104,11 @@
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ReportGenerator.cs" />
+    <Compile Include="Reports\CourseProgressionReport.cs" />
+    <Compile Include="Reports\EnrollmentReport.cs" />
+    <Compile Include="Reports\GradeSummaryReport.cs" />
+    <Compile Include="Reports\ICourseReport.cs" />
+    <Compile Include="Reports\ReportResult.cs" />
     <Compile Include="Semester.cs" />
     <Compile Include="Specialization.cs" />
     <Compile Include="Student.cs" />

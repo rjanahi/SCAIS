@@ -39,8 +39,10 @@ namespace SCAIS.Forms
             this.lblPlanStatusCaption = new System.Windows.Forms.Label();
             this.tabReports = new System.Windows.Forms.TabPage();
             this.gridReport = new System.Windows.Forms.DataGridView();
-            this.btnSpecializationReport = new System.Windows.Forms.Button();
-            this.btnProgressionReport = new System.Windows.Forms.Button();
+            this.lblReportSummary = new System.Windows.Forms.Label();
+            this.btnGenerateReport = new System.Windows.Forms.Button();
+            this.cboReport = new System.Windows.Forms.ComboBox();
+            this.lblReportPick = new System.Windows.Forms.Label();
             this.contentPanel.SuspendLayout();
             this.pnlAdvisees.SuspendLayout();
             this.tabMain.SuspendLayout();
@@ -258,9 +260,11 @@ namespace SCAIS.Forms
             //
             // tabReports
             //
+            this.tabReports.Controls.Add(this.lblReportSummary);
             this.tabReports.Controls.Add(this.gridReport);
-            this.tabReports.Controls.Add(this.btnSpecializationReport);
-            this.tabReports.Controls.Add(this.btnProgressionReport);
+            this.tabReports.Controls.Add(this.btnGenerateReport);
+            this.tabReports.Controls.Add(this.cboReport);
+            this.tabReports.Controls.Add(this.lblReportPick);
             this.tabReports.Location = new System.Drawing.Point(4, 24);
             this.tabReports.Name = "tabReports";
             this.tabReports.Size = new System.Drawing.Size(720, 497);
@@ -268,35 +272,56 @@ namespace SCAIS.Forms
             this.tabReports.Text = "Reports";
             this.tabReports.UseVisualStyleBackColor = true;
             //
-            // btnProgressionReport
+            // lblReportPick
             //
-            this.btnProgressionReport.Location = new System.Drawing.Point(12, 12);
-            this.btnProgressionReport.Name = "btnProgressionReport";
-            this.btnProgressionReport.Size = new System.Drawing.Size(220, 30);
-            this.btnProgressionReport.TabIndex = 0;
-            this.btnProgressionReport.Text = "Course progression report";
-            this.btnProgressionReport.UseVisualStyleBackColor = true;
-            this.btnProgressionReport.Click += new System.EventHandler(this.btnProgressionReport_Click);
+            this.lblReportPick.AutoSize = true;
+            this.lblReportPick.Location = new System.Drawing.Point(12, 18);
+            this.lblReportPick.Name = "lblReportPick";
+            this.lblReportPick.Size = new System.Drawing.Size(45, 15);
+            this.lblReportPick.TabIndex = 0;
+            this.lblReportPick.Text = "Report:";
             //
-            // btnSpecializationReport
+            // cboReport
             //
-            this.btnSpecializationReport.Location = new System.Drawing.Point(244, 12);
-            this.btnSpecializationReport.Name = "btnSpecializationReport";
-            this.btnSpecializationReport.Size = new System.Drawing.Size(220, 30);
-            this.btnSpecializationReport.TabIndex = 1;
-            this.btnSpecializationReport.Text = "Specialization progress report";
-            this.btnSpecializationReport.UseVisualStyleBackColor = true;
-            this.btnSpecializationReport.Click += new System.EventHandler(this.btnSpecializationReport_Click);
+            this.cboReport.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboReport.Location = new System.Drawing.Point(64, 14);
+            this.cboReport.Name = "cboReport";
+            this.cboReport.Size = new System.Drawing.Size(220, 23);
+            this.cboReport.TabIndex = 1;
+            //
+            // btnGenerateReport
+            //
+            this.btnGenerateReport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(56)))), ((int)(((byte)(100)))));
+            this.btnGenerateReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGenerateReport.ForeColor = System.Drawing.Color.White;
+            this.btnGenerateReport.Location = new System.Drawing.Point(296, 11);
+            this.btnGenerateReport.Name = "btnGenerateReport";
+            this.btnGenerateReport.Size = new System.Drawing.Size(120, 29);
+            this.btnGenerateReport.TabIndex = 2;
+            this.btnGenerateReport.Text = "Generate";
+            this.btnGenerateReport.UseVisualStyleBackColor = false;
+            this.btnGenerateReport.Click += new System.EventHandler(this.btnGenerateReport_Click);
             //
             // gridReport
             //
             this.gridReport.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
             | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.gridReport.Location = new System.Drawing.Point(12, 54);
+            this.gridReport.Location = new System.Drawing.Point(12, 52);
             this.gridReport.Name = "gridReport";
-            this.gridReport.Size = new System.Drawing.Size(696, 430);
-            this.gridReport.TabIndex = 2;
+            this.gridReport.Size = new System.Drawing.Size(696, 400);
+            this.gridReport.TabIndex = 3;
+            //
+            // lblReportSummary
+            //
+            this.lblReportSummary.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblReportSummary.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblReportSummary.Location = new System.Drawing.Point(12, 460);
+            this.lblReportSummary.Name = "lblReportSummary";
+            this.lblReportSummary.Size = new System.Drawing.Size(696, 24);
+            this.lblReportSummary.TabIndex = 4;
+            this.lblReportSummary.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // AdviserDashboardForm
             //
@@ -318,6 +343,7 @@ namespace SCAIS.Forms
             this.tabPlanReview.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridPlan)).EndInit();
             this.tabReports.ResumeLayout(false);
+            this.tabReports.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridReport)).EndInit();
             this.ResumeLayout(false);
         }
@@ -343,8 +369,10 @@ namespace SCAIS.Forms
         private System.Windows.Forms.Button btnModify;
         private System.Windows.Forms.Button btnApprove;
         private System.Windows.Forms.TabPage tabReports;
-        private System.Windows.Forms.Button btnProgressionReport;
-        private System.Windows.Forms.Button btnSpecializationReport;
+        private System.Windows.Forms.Label lblReportPick;
+        private System.Windows.Forms.ComboBox cboReport;
+        private System.Windows.Forms.Button btnGenerateReport;
         private System.Windows.Forms.DataGridView gridReport;
+        private System.Windows.Forms.Label lblReportSummary;
     }
 }
