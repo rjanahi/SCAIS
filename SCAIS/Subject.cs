@@ -13,7 +13,7 @@ using System.Collections.Generic;
 public abstract class Subject
 {
 
-    private List<IObserver> observers;
+    private List<IObserver> observers = new List<IObserver>();
     public IObserver m_IObserver;
 
     public Subject()

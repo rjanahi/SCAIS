@@ -26,6 +26,9 @@ public class StudentNotifier : IObserver {
     /// 
     /// <param name="planId"></param>
     /// <param name="newStatus"></param>
-    public void Update(int planId, string newStatus) { Notification n = new Notification("Your course plan #" + planId + " is now " + newStatus); Console.WriteLine("[Student] " + n.GetMessage()); }
+    public void Update(int planId, string newStatus) { 
+        Notification n = new Notification("Your course plan #" + planId + " is now " + newStatus); 
+        Console.WriteLine("[Student] " + n.GetMessage()); 
+    }
 
 }//end StudentNotifier

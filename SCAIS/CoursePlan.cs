@@ -7,43 +7,75 @@
 ///////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
 
 
 
-public class CoursePlan : Subject {
+public class CoursePlan : Subject
+{
 
-	private int planId;
-	private DateTime submitDate;
-	private string status;
-	private string adviserRemarks;
-	public CoursePlanItem m_CoursePlanItem;
-	public Semester m_Semester;
+    private int planId;
+    private DateTime submitDate;
+    private string status;
+    private string adviserRemarks;
+    public CoursePlanItem m_CoursePlanItem;
+    public Semester m_Semester;
 
-	public CoursePlan(){
+    public CoursePlan()
+    {
 
-	}
+    }
 
-	~CoursePlan(){
+    ~CoursePlan()
+    {
 
-	}
+    }
 
-	public string GetStatus(){
+    public int PlanId
+    {
+        get { return planId; }
+        set
+        {
+            if (value > 0)
+                planId = value;
+        }
+    }
 
-		return "";
-	}
+    public DateTime SubmitDate
+    {
+        get { return submitDate; }
+        set
+        {
+            if (value >= DateTime.Today)
+                submitDate = value;
+        }
+    }
 
-	/// 
-	/// <param name="newStatus"></param>
-	public void SetStatus(string newStatus){
+    public string Status
+    {
+        get { return status; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                status = value.Trim();
+        }
+    }
 
-	}
+    public string AdviserRemarks
+    {
+        get { return adviserRemarks; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                adviserRemarks = value.Trim();
+        }
+    }
 
-	protected int GetPlanId(){
+    public override string GetStatus() { return status; }
 
-		return 0;
-	}
+    /// 
+    /// <param name="newStatus"></param>
+    public void SetStatus(string newStatus) { status = newStatus; Notify(); }
+
+    protected override int GetPlanId() { return planId; }
 
 }//end CoursePlan

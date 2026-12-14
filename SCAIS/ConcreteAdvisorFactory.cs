@@ -6,22 +6,18 @@
 //  Original author: Computia.ME
 ///////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+public class ConcreteAdvisorFactory : UserFactory
+{
 
+    public ConcreteAdvisorFactory()
+    {
 
+    }
 
-public class ConcreteAdvisorFactory : UserFactory {
+    ~ConcreteAdvisorFactory()
+    {
 
-	public ConcreteAdvisorFactory(){
-
-	}
-
-	~ConcreteAdvisorFactory(){
-
-	}
+    }
 
     /// 
     /// <param name="role"></param>

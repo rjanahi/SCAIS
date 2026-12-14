@@ -6,22 +6,18 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+public class ConcreteStudentFactory : UserFactory
+{
 
+    public ConcreteStudentFactory()
+    {
 
+    }
 
-public class ConcreteStudentFactory : UserFactory {
+    ~ConcreteStudentFactory()
+    {
 
-	public ConcreteStudentFactory(){
-
-	}
-
-	~ConcreteStudentFactory(){
-
-	}
+    }
 
     /// 
     /// <param name="role"></param>
