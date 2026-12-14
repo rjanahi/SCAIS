@@ -66,44 +66,179 @@ public class Adviser : User {
 		return null;
 	}
 
-	/// 
-	/// <param name="s"></param>
-	public List<Enrollment> ViewAdviseeHistory(Student s){
+    /// 
+    /// <param name="s"></param>
 
-		return null;
-	}
+    public List<Enrollment> ViewAdviseeHistory(Student s)
+    {
+        // Check that the student exists.
+        if (s == null)
+            return new List<Enrollment>();
 
-	/// 
-	/// <param name="s"></param>
-	public List<Course> RecommendCourses(Student s){
+        // Retrieve the student's academic record.
+        List<Enrollment> academicRecord = s.ViewAcademicRecord();
 
-		return null;
-	}
+        // Return an empty list if no records are available.
+        return academicRecord ?? new List<Enrollment>();
+    }
 
-	/// 
-	/// <param name="p"></param>
-	public void ReviewCoursePlan(CoursePlan p){
 
-	}
+    /// 
+    /// <param name="s"></param>
 
-	/// 
-	/// <param name="p"></param>
-	/// <param name="remarks"></param>
-	public void ApproveCoursePlan(CoursePlan p, string remarks){
+    public List<Course> RecommendCourses(Student s)
+    {
+        // Validate the student.
+        if (s == null)
+            return new List<Course>();
 
-	}
+        // Retrieve courses the student is eligible to take.
+        List<Course> eligibleCourses = s.ViewEligibleCourses();
 
-	/// 
-	/// <param name="s"></param>
-	public void GenerateProgressionReport(Student s){
+        // Return an empty list if no courses are available.
+        if (eligibleCourses == null)
+            return new List<Course>();
 
-	}
+        // Return the eligible courses as recommendations.
+        return eligibleCourses;
+    }
 
-	/// 
-	/// <param name="p"></param>
-	/// <param name="remarks"></param>
-	public void ModifyCoursePlan(CoursePlan p, string remarks){
 
-	}
+    /// 
+    /// <param name="p"></param>
+    public void ReviewCoursePlan(CoursePlan p){
+        // Ensure the course plan exists.
+        if (p == null)
+            throw new ArgumentNullException(nameof(p));
+
+        // Ensure the plan has a valid ID.
+        if (p.PlanId <= 0)
+            throw new ArgumentException(
+                "Course plan must have a valid ID.");
+
+        // Ensure the plan has a valid status.
+        if (string.IsNullOrWhiteSpace(p.Status))
+            throw new InvalidOperationException(
+                "Course plan status is missing.");
+
+        // TODO: Retrieve all items belonging to this plan
+
+        // TODO: Validate the selected courses using
+        // EligibilityChecker.
+
+        // TODO: Verify that the plan belongs to an
+        // advisee assigned to this adviser.
+    }
+
+    /// 
+    /// <param name="p"></param>
+    /// <param name="remarks"></param>
+
+    public void ApproveCoursePlan(CoursePlan p, string remarks)
+    {
+        // Check if the course plan exists.
+        if (p == null)
+            throw new ArgumentNullException(nameof(p));
+
+        // Ensure the plan has a valid ID.
+        if (p.PlanId <= 0)
+            throw new ArgumentException(
+                "Course plan must have a valid ID.");
+
+        // Ensure the plan has a valid status.
+        if (string.IsNullOrWhiteSpace(p.Status))
+            throw new InvalidOperationException(
+                "Course plan status is missing.");
+
+        // Prevent approving a plan that is already approved.
+        if (p.Status.Equals(
+            "Approved",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Course plan is already approved.");
+        }
+
+        // TODO: Verify the plan belongs to an assigned advisee.
+
+        // TODO: Ensure all selected courses have been validated.
+
+        // TODO: Save the approval through Fatima's data layer.
+
+        // Record the adviser's remarks, if provided.
+        if (!string.IsNullOrWhiteSpace(remarks))
+            p.AdviserRemarks = remarks.Trim();
+
+        // Approve the course plan.
+        p.Status = "Approved";
+    }
+
+
+    /// 
+    /// <param name="s"></param>
+
+    public void GenerateProgressionReport(Student s)
+    {
+        // Check that the student exists.
+        if (s == null)
+            throw new ArgumentNullException(nameof(s));
+
+        // TODO: Verify that the student is assigned to this adviser.
+
+        // Use the existing ReportGenerator class.
+        ReportGenerator reportGenerator = new ReportGenerator();
+
+        // Generate the student's academic progression report.
+        reportGenerator.ProgressionReport(s);
+    }
+
+
+    /// 
+    /// <param name="p"></param>
+    /// <param name="remarks"></param>
+
+    public void ModifyCoursePlan(CoursePlan p, string remarks)
+    {
+        // Check if the course plan exists.
+        if (p == null)
+            throw new ArgumentNullException(nameof(p));
+
+        // Ensure the plan has a valid ID.
+        if (p.PlanId <= 0)
+            throw new ArgumentException(
+                "Course plan must have a valid ID.");
+
+        // Ensure the plan has a valid status.
+        if (string.IsNullOrWhiteSpace(p.Status))
+            throw new InvalidOperationException(
+                "Course plan status is missing.");
+
+        // Prevent modifying an already approved plan.
+        if (p.Status.Equals(
+            "Approved",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "An approved course plan cannot be modified.");
+        }
+
+        // Require the adviser to explain the modification.
+        if (string.IsNullOrWhiteSpace(remarks))
+            throw new ArgumentException(
+                "Adviser remarks are required for modification.");
+
+        // TODO: Verify the plan belongs to an assigned advisee.
+
+        // TODO: Retrieve and validate the plan's course items.
+
+        // TODO: Save changes through Fatima's data layer.
+
+        // Record the adviser's modification remarks.
+        p.AdviserRemarks = remarks.Trim();
+
+        // Mark the plan as requiring modifications.
+        p.Status = "Needs Modification";
+    }
+
 
 }//end Adviser

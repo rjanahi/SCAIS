@@ -23,15 +23,86 @@ public class ReportGenerator {
 
 	}
 
-	/// 
-	/// <param name="s"></param>
-	public void ProgressionReport(Student s){
+    /// 
+    /// <param name="s"></param>
 
-	}
+    public void ProgressionReport(Student s)
+    {
+        // Check if the student exists.
+        if (s == null)
+            throw new ArgumentNullException(nameof(s));
 
-	/// 
-	/// <param name="sem"></param>
-	public void OfferingsReport(Semester sem){
+        // Retrieve the student's academic history.
+        List<Enrollment> academicRecord = s.ViewAcademicRecord();
+
+        // Make sure the academic record is available.
+        if (academicRecord == null)
+            throw new InvalidOperationException(
+                "Student academic record is not available.");
+
+        // Variables to store the progression results.
+        int passedCourses = 0;
+        int failedCourses = 0;
+        int inProgressCourses = 0;
+        int earnedCreditHours = 0;
+
+        // Prevent repeated completed courses from counting twice.
+        HashSet<int> countedCourseIds = new HashSet<int>();
+
+        foreach (Enrollment enrollment in academicRecord)
+        {
+            // Check for invalid enrollment records.
+            if (enrollment == null ||
+                enrollment.m_CourseOffering == null ||
+                enrollment.m_CourseOffering.m_Course == null)
+            {
+                throw new InvalidOperationException(
+                    "Invalid enrollment information.");
+            }
+
+            Course course = enrollment.m_CourseOffering.m_Course;
+
+            // Check if the student has passed the course.
+            if (enrollment.IsPassed())
+            {
+                // Count a passed course only once.
+                if (countedCourseIds.Add(course.CourseId))
+                {
+                    passedCourses++;
+                    earnedCreditHours += course.CreditHours;
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(enrollment.Status) &&
+                     enrollment.Status.Equals(
+                         "InProgress",
+                         StringComparison.OrdinalIgnoreCase))
+            {
+                inProgressCourses++;
+            }
+            else if (!string.IsNullOrWhiteSpace(enrollment.Status) &&
+                     enrollment.Status.Equals(
+                         "Completed",
+                         StringComparison.OrdinalIgnoreCase))
+            {
+                failedCourses++;
+            }
+        }
+
+        // Display the calculated report in the console
+        // for testing the business logic.
+        Console.WriteLine("Student Progression Report");
+        Console.WriteLine("Student: " + s.FullName);
+        Console.WriteLine("Student ID: " + s.UserId);
+        Console.WriteLine("Passed Courses: " + passedCourses);
+        Console.WriteLine("Failed Courses: " + failedCourses);
+        Console.WriteLine("In-Progress Courses: " + inProgressCourses);
+        Console.WriteLine("Earned Credit Hours: " + earnedCreditHours);
+    }
+
+
+    /// 
+    /// <param name="sem"></param>
+    public void OfferingsReport(Semester sem){
 
 	}
 

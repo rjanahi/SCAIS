@@ -19,7 +19,8 @@ namespace SCAIS
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            TestEligibility();
+            //TestEligibility();
+            TestProgressionReport();
         }
 
         public static void TestEligibility()
@@ -83,9 +84,9 @@ namespace SCAIS
             };
 
             List<Course> labCorequisites = new List<Course>
-{
-    programmingLab
-};
+                {
+                    programmingLab
+                };
 
             // Test 3: Corequisite selected in the course plan.
             completedCourses.Clear();
@@ -158,8 +159,140 @@ namespace SCAIS
 
             Console.WriteLine("Test 7: " + result7.IsEligible);
             Console.WriteLine(result7.Warning);
+        }
 
+
+        public static void TestProgressionReport()
+        {
+            // Create a sample student.
+            Student student = new Student
+            {
+                UserId = 101,
+                FullName = "Ahmed Ali"
+            };
+
+            // Create sample courses.
+            Course database1 = new Course
+            {
+                CourseId = 1,
+                Title = "Database 1",
+                CreditHours = 3
+            };
+
+            Course programming1 = new Course
+            {
+                CourseId = 2,
+                Title = "Programming 1",
+                CreditHours = 3
+            };
+
+            Course networking1 = new Course
+            {
+                CourseId = 3,
+                Title = "Networking 1",
+                CreditHours = 3
+            };
+
+            Course database2 = new Course
+            {
+                CourseId = 4,
+                Title = "Database 2",
+                CreditHours = 3
+            };
+
+            // Connect the courses to offerings.
+            CourseOffering offering1 = new CourseOffering
+            {
+                m_Course = database1
+            };
+
+            CourseOffering offering2 = new CourseOffering
+            {
+                m_Course = programming1
+            };
+
+            CourseOffering offering3 = new CourseOffering
+            {
+                m_Course = networking1
+            };
+
+            CourseOffering offering4 = new CourseOffering
+            {
+                m_Course = database2
+            };
+
+            // Create sample enrollment records.
+            List<Enrollment> records = new List<Enrollment>
+            {
+                new Enrollment
+                {
+                    StudentId = 101,
+                    Grade = "B",
+                    Status = "Completed",
+                    m_CourseOffering = offering1
+                },
+                new Enrollment
+                {
+                    StudentId = 101,
+                    Grade = "A",
+                    Status = "Completed",
+                    m_CourseOffering = offering2
+                },
+                new Enrollment
+                {
+                    StudentId = 101,
+                    Grade = "F",
+                    Status = "Completed",
+                    m_CourseOffering = offering3
+                },
+                new Enrollment
+                {
+                    StudentId = 101,
+                    Status = "InProgress",
+                    m_CourseOffering = offering4
+                }
+            };
+
+
+            int passedCourses = 0;
+            int failedCourses = 0;
+            int inProgressCourses = 0;
+            int earnedCreditHours = 0;
+
+            HashSet<int> countedCourseIds = new HashSet<int>();
+
+            foreach (Enrollment enrollment in records)
+            {
+                Course course = enrollment.m_CourseOffering.m_Course;
+
+                if (enrollment.IsPassed())
+                {
+                    if (countedCourseIds.Add(course.CourseId))
+                    {
+                        passedCourses++;
+                        earnedCreditHours += course.CreditHours;
+                    }
+                }
+                else if (enrollment.Status == "InProgress")
+                {
+                    inProgressCourses++;
+                }
+                else if (enrollment.Status == "Completed")
+                {
+                    failedCourses++;
+                }
+            }
+
+            Console.WriteLine("Student Progression Report");
+            Console.WriteLine("Student: " + student.FullName);
+            Console.WriteLine("Student ID: " + student.UserId);
+            Console.WriteLine("Passed Courses: " + passedCourses);
+            Console.WriteLine("Failed Courses: " + failedCourses);
+            Console.WriteLine("In-Progress Courses: " + inProgressCourses);
+            Console.WriteLine("Earned Credit Hours: " + earnedCreditHours);
 
         }
+
+
     }
 }
