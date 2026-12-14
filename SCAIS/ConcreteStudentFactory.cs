@@ -19,24 +19,12 @@ public class ConcreteStudentFactory : UserFactory
 
     }
 
-<<<<<<< HEAD
-	}
-
-	~ConcreteStudentFactory(){
-
-	}
-
     /// 
     /// <param name="role"></param>
     public override User CreateUser(string role)
     {
-
-        return null;
+        return new Student();
     }
-=======
-    /// 
-    /// <param name="role"></param>
-    public override User CreateUser(string role) { return new Student(); }
->>>>>>> origin/main
+
 
 }//end ConcreteStudentFactory

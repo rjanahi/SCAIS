@@ -32,8 +32,6 @@ public class Adviser : User
 
     }
 
-<<<<<<< HEAD
-
     public string StaffNo
     {
         get { return staffNo; }
@@ -65,21 +63,12 @@ public class Adviser : User
     }
 
 
-    public List<Student> ViewAssignedAdvisees(){
-=======
->>>>>>> origin/main
-
-    public string StaffNo
+    public List<Student> ViewAssignedAdvisees()
     {
-        get { return staffNo; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                staffNo = value.Trim();
-        }
+
+        return null;
     }
 
-<<<<<<< HEAD
     /// 
     /// <param name="s"></param>
 
@@ -120,7 +109,8 @@ public class Adviser : User
 
     /// 
     /// <param name="p"></param>
-    public void ReviewCoursePlan(CoursePlan p){
+    public void ReviewCoursePlan(CoursePlan p)
+    {
         // Ensure the course plan exists.
         if (p == null)
             throw new ArgumentNullException(nameof(p));
@@ -184,7 +174,7 @@ public class Adviser : User
             p.AdviserRemarks = remarks.Trim();
 
         // Approve the course plan.
-        p.Status = "Approved";
+        p.SetStatus("Approved");
     }
 
 
@@ -251,82 +241,9 @@ public class Adviser : User
         p.AdviserRemarks = remarks.Trim();
 
         // Mark the plan as requiring modifications.
-        p.Status = "Needs Modification";
-    }
-
-=======
-    public string Department
-    {
-        get { return department; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                department = value.Trim();
-        }
-    }
-
-    public string OfficeNo
-    {
-        get { return officeNo; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                officeNo = value.Trim();
-        }
+        p.SetStatus("Needs Modification");
     }
 
 
-    public List<Student> ViewAssignedAdvisees()
-    {
-
-        return null;
-    }
-
-    /// 
-    /// <param name="s"></param>
-    public List<Enrollment> ViewAdviseeHistory(Student s)
-    {
-
-        return null;
-    }
-
-    /// 
-    /// <param name="s"></param>
-    public List<Course> RecommendCourses(Student s)
-    {
-
-        return null;
-    }
-
-    /// 
-    /// <param name="p"></param>
-    public void ReviewCoursePlan(CoursePlan p)
-    {
-
-    }
-
-    /// 
-    /// <param name="p"></param>
-    /// <param name="remarks"></param>
-    public void ApproveCoursePlan(CoursePlan p, string remarks)
-    {
-
-    }
-
-    /// 
-    /// <param name="s"></param>
-    public void GenerateProgressionReport(Student s)
-    {
-
-    }
-
-    /// 
-    /// <param name="p"></param>
-    /// <param name="remarks"></param>
-    public void ModifyCoursePlan(CoursePlan p, string remarks)
-    {
-
-    }
->>>>>>> origin/main
 
 }//end Adviser

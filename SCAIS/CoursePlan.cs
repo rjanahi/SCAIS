@@ -7,13 +7,6 @@
 ///////////////////////////////////////////////////////////
 
 using System;
-<<<<<<< HEAD
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
-using static System.Collections.Specialized.BitVector32;
-=======
->>>>>>> origin/main
 
 
 
@@ -77,29 +70,6 @@ public class CoursePlan : Subject
         }
     }
 
-<<<<<<< HEAD
-
-
-
-    public override string GetStatus()
-    {
-
-        return "";
-    }
-
-    /// 
-    /// <param name="newStatus"></param>
-    public void SetStatus(string newStatus)
-    {
-
-    }
-
-    protected override int GetPlanId()
-    {
-
-        return 0;
-    }
-=======
     public override string GetStatus() { return status; }
 
     /// 
@@ -107,6 +77,5 @@ public class CoursePlan : Subject
     public void SetStatus(string newStatus) { status = newStatus; Notify(); }
 
     protected override int GetPlanId() { return planId; }
->>>>>>> origin/main
 
 }//end CoursePlan

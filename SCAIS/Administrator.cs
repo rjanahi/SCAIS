@@ -37,14 +37,6 @@ public class Administrator : User
                 staffNo = value.Trim();
         }
     }
-<<<<<<< HEAD
-
-
-    /// 
-    /// <param name="u"></param>
-    public void ManageUserAccount(User u){
-=======
->>>>>>> origin/main
 
 
     /// 

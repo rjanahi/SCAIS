@@ -22,21 +22,11 @@ public class Notification
     private DateTime dateSent;
     private bool isRead;
 
-<<<<<<< HEAD
-    public Notification()
-    {
-=======
     public Notification(string message) { 
 		this.message = message; 
 		this.dateSent = DateTime.Now; 
 	}
 
-    ~Notification(){
->>>>>>> origin/main
-
-    }
-
-<<<<<<< HEAD
     ~Notification()
     {
 
@@ -78,11 +68,6 @@ public class Notification
         set { isRead = value; }
     }
 
-    public void MarkAsRead()
-    {
-
-    }
-=======
     public string GetMessage() 
 	{ 
 		return message; 
@@ -92,6 +77,5 @@ public class Notification
 	{ 
 		isRead = true; 
 	}
->>>>>>> origin/main
 
 }//end Notification

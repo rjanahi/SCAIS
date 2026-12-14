@@ -13,11 +13,7 @@ using System.Collections.Generic;
 public abstract class Subject
 {
 
-<<<<<<< HEAD
-    private List<IObserver> observers;
-=======
     private List<IObserver> observers = new List<IObserver>();
->>>>>>> origin/main
     public IObserver m_IObserver;
 
     public Subject()
@@ -34,25 +30,6 @@ public abstract class Subject
     /// <param name="o"></param>
     public void Attach(IObserver o)
     {
-<<<<<<< HEAD
-
-    }
-
-    /// 
-    /// <param name="o"></param>
-    public void Detach(IObserver o)
-    {
-
-    }
-
-    public void Notify()
-    {
-
-    }
-
-    protected abstract int GetPlanId();
-
-=======
         observers.Add(o);
     }
 
@@ -70,7 +47,6 @@ public abstract class Subject
 
     protected abstract int GetPlanId();
 
->>>>>>> origin/main
     public abstract string GetStatus();
 
 }//end Subject

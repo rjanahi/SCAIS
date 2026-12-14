@@ -86,7 +86,6 @@ public class Enrollment
 
     public bool IsPassed()
     {
-<<<<<<< HEAD
         //Make sure the course is completed
         if (string.IsNullOrWhiteSpace(Status) ||
             !Status.Equals("Completed",
@@ -106,10 +105,7 @@ public class Enrollment
                finalGrade == "B" ||
                finalGrade == "C" ||
                finalGrade == "D";
-=======
 
-        return false;
->>>>>>> origin/main
     }
 
 
