@@ -23,11 +23,8 @@ public class ConcreteStudentFactory : UserFactory {
 
 	}
 
-	/// 
-	/// <param name="role"></param>
-	public override User CreateUser(string role){
-
-		return null;
-	}
+    /// 
+    /// <param name="role"></param>
+    public override User CreateUser(string role) { return new Student(); }
 
 }//end ConcreteStudentFactory

@@ -20,16 +20,23 @@ public class Notification {
 	private DateTime dateSent;
 	private bool isRead;
 
-	public Notification(){
+    public Notification(string message) { 
+		this.message = message; 
+		this.dateSent = DateTime.Now; 
+	}
+
+    ~Notification(){
 
 	}
 
-	~Notification(){
-
+    public string GetMessage() 
+	{ 
+		return message; 
 	}
 
-	public void MarkAsRead(){
-
+    public void MarkAsRead() 
+	{ 
+		isRead = true; 
 	}
 
 }//end Notification

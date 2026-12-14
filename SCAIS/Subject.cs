@@ -6,44 +6,47 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
-using System;
 using System.Collections.Generic;
-using System.Text;
-using System.IO;
 
 
 
-public abstract class Subject {
+public abstract class Subject
+{
 
-	private List<IObserver> observers;
-	public IObserver m_IObserver;
+    private List<IObserver> observers;
+    public IObserver m_IObserver;
 
-	public Subject(){
+    public Subject()
+    {
 
-	}
+    }
 
-	~Subject(){
+    ~Subject()
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="o"></param>
-	public void Attach(IObserver o){
+    /// 
+    /// <param name="o"></param>
+    public void Attach(IObserver o)
+    {
+        observers.Add(o);
+    }
 
-	}
+    /// 
+    /// <param name="o"></param>
+    public void Detach(IObserver o) { observers.Remove(o); }
 
-	/// 
-	/// <param name="o"></param>
-	public void Detach(IObserver o){
+    public void Notify()
+    {
+        foreach (IObserver o in observers)
+        {
+            o.Update(GetPlanId(), GetStatus());
+        }
+    }
 
-	}
+    protected abstract int GetPlanId();
 
-	public void Notify(){
-
-	}
-
-	protected abstract int GetPlanId();
-
-	public abstract string GetStatus();
+    public abstract string GetStatus();
 
 }//end Subject

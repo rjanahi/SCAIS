@@ -23,11 +23,8 @@ public class ConcreteAdvisorFactory : UserFactory {
 
 	}
 
-	/// 
-	/// <param name="role"></param>
-	public override User CreateUser(string role){
-
-		return null;
-	}
+    /// 
+    /// <param name="role"></param>
+    public override User CreateUser(string role) { return new Adviser(); }
 
 }//end ConcreteAdvisorFactory
