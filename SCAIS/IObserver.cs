@@ -6,17 +6,11 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+public interface IObserver
+{
 
-
-
-public interface IObserver  {
-
-	/// 
-	/// <param name="planId"></param>
-	/// <param name="newStatus"></param>
-	void Update(int planId, string newStatus);
+    /// 
+    /// <param name="planId"></param>
+    /// <param name="newStatus"></param>
+    void Update(int planId, string newStatus);
 }//end IObserver

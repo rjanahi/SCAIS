@@ -6,17 +6,20 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+public class ConcreteStudentFactory : UserFactory
+{
 
+    public ConcreteStudentFactory()
+    {
 
+    }
 
-public class ConcreteStudentFactory : UserFactory {
+    ~ConcreteStudentFactory()
+    {
 
-	public ConcreteStudentFactory(){
+    }
 
+<<<<<<< HEAD
 	}
 
 	~ConcreteStudentFactory(){
@@ -30,5 +33,10 @@ public class ConcreteStudentFactory : UserFactory {
 
         return null;
     }
+=======
+    /// 
+    /// <param name="role"></param>
+    public override User CreateUser(string role) { return new Student(); }
+>>>>>>> origin/main
 
 }//end ConcreteStudentFactory

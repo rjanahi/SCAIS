@@ -7,27 +7,29 @@
 ///////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
 
 
 
-public class AdviserNotifier : IObserver {
+public class AdviserNotifier : IObserver
+{
 
-	public AdviserNotifier(){
+    public AdviserNotifier()
+    {
 
-	}
+    }
 
-	~AdviserNotifier(){
+    ~AdviserNotifier()
+    {
 
-	}
+    }
 
-	/// 
-	/// <param name="planId"></param>
-	/// <param name="newStatus"></param>
-	public void Update(int planId, string newStatus){
+    /// 
+    /// <param name="planId"></param>
+    /// <param name="newStatus"></param>
+    public void Update(int planId, string newStatus)
+    {
+        Console.WriteLine("[Adviser] Course plan #" + planId + " status: " + newStatus);
+    }
 
-	}
 
 }//end AdviserNotifier

@@ -6,17 +6,18 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
-using System;
 using System.Collections.Generic;
-using System.Text;
-using System.IO;
 
 
 
 public abstract class Subject
 {
 
+<<<<<<< HEAD
     private List<IObserver> observers;
+=======
+    private List<IObserver> observers = new List<IObserver>();
+>>>>>>> origin/main
     public IObserver m_IObserver;
 
     public Subject()
@@ -33,6 +34,7 @@ public abstract class Subject
     /// <param name="o"></param>
     public void Attach(IObserver o)
     {
+<<<<<<< HEAD
 
     }
 
@@ -50,6 +52,25 @@ public abstract class Subject
 
     protected abstract int GetPlanId();
 
+=======
+        observers.Add(o);
+    }
+
+    /// 
+    /// <param name="o"></param>
+    public void Detach(IObserver o) { observers.Remove(o); }
+
+    public void Notify()
+    {
+        foreach (IObserver o in observers)
+        {
+            o.Update(GetPlanId(), GetStatus());
+        }
+    }
+
+    protected abstract int GetPlanId();
+
+>>>>>>> origin/main
     public abstract string GetStatus();
 
 }//end Subject

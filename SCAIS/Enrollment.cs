@@ -13,22 +13,25 @@ using System.IO;
 
 
 
-public class Enrollment {
+public class Enrollment
+{
 
-	private int studentId;
-	private int enrollmentId;
-	private string grade;
-	private string status;
-	private int offeringId;
-	public CourseOffering m_CourseOffering;
+    private int studentId;
+    private int enrollmentId;
+    private string grade;
+    private string status;
+    private int offeringId;
+    public CourseOffering m_CourseOffering;
 
-	public Enrollment(){
+    public Enrollment()
+    {
 
-	}
+    }
 
-	~Enrollment(){
+    ~Enrollment()
+    {
 
-	}
+    }
 
     public int StudentId
     {
@@ -83,6 +86,7 @@ public class Enrollment {
 
     public bool IsPassed()
     {
+<<<<<<< HEAD
         //Make sure the course is completed
         if (string.IsNullOrWhiteSpace(Status) ||
             !Status.Equals("Completed",
@@ -102,6 +106,10 @@ public class Enrollment {
                finalGrade == "B" ||
                finalGrade == "C" ||
                finalGrade == "D";
+=======
+
+        return false;
+>>>>>>> origin/main
     }
 
 

@@ -6,28 +6,21 @@
 //  Original author: Computia.ME
 ///////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+public class ConcreteAdministratorFactory : UserFactory
+{
 
+    public ConcreteAdministratorFactory()
+    {
 
+    }
 
-public class ConcreteAdministratorFactory : UserFactory {
+    ~ConcreteAdministratorFactory()
+    {
 
-	public ConcreteAdministratorFactory(){
+    }
 
-	}
-
-	~ConcreteAdministratorFactory(){
-
-	}
-
-	/// 
-	/// <param name="role"></param>
-	public override User CreateUser(string role){
-
-		return null;
-	}
+    /// 
+    /// <param name="role"></param>
+    public override User CreateUser(string role) { return new Administrator(); }
 
 }//end ConcreteAdministratorFactory

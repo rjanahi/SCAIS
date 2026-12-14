@@ -13,15 +13,16 @@ using System.IO;
 
 
 
-public abstract class User {
+public abstract class User
+{
 
-	private int userId;
-	private string fullName;
-	private string email;
-	private string username;
-	private string password;
-	private string role;
-	public Notification m_Notification;
+    private int userId;
+    private string fullName;
+    private string email;
+    private string username;
+    private string password;
+    private string role;
+    public Notification m_Notification;
 
     public User(
         int userId,
@@ -93,13 +94,15 @@ public abstract class User {
         }
     }
 
-    public bool Login(){
+    public bool Login()
+    {
 
-		return false;
-	}
+        return false;
+    }
 
-	public void Logout(){
+    public void Logout()
+    {
 
-	}
+    }
 
 }//end User
