@@ -32,6 +32,7 @@ public class Notification
 
     }
 
+
     public int NotificationId
     {
         get { return notificationId; }
