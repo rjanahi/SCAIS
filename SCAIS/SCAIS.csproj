@@ -50,6 +50,9 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data.SqlClient, Version=4.6.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Data.SqlClient.4.9.1\lib\net462\System.Data.SqlClient.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -73,6 +76,13 @@
     <Compile Include="CoursePlanItem.cs" />
     <Compile Include="CourseRequisite.cs" />
     <Compile Include="CurriculumCourse.cs" />
+    <Compile Include="DataAccess\CourseOfferingRepository.cs" />
+    <Compile Include="DataAccess\CourseRequisiteRepository.cs" />
+    <Compile Include="DataAccess\EnrollmentRepository.cs" />
+    <Compile Include="DataAccess\SpecializationRepository.cs" />
+    <Compile Include="DataAccess\CourseRepository.cs" />
+    <Compile Include="DataAccess\DatabaseHelper.cs" />
+    <Compile Include="DataAccess\SemesterRepository.cs" />
     <Compile Include="EligibilityChecker.cs" />
     <Compile Include="Enrollment.cs" />
     <Compile Include="Form1.cs">
@@ -105,6 +115,7 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
