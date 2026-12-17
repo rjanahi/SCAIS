@@ -84,29 +84,40 @@ public class Enrollment
     }
 
 
+
     public bool IsPassed()
     {
-        //Make sure the course is completed
-        if (string.IsNullOrWhiteSpace(Status) ||
-            !Status.Equals("Completed",
-                StringComparison.OrdinalIgnoreCase))
+        // Only completed courses can be considered passed.
+        if (!string.Equals(
+            Status,
+            "Completed",
+            StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        //Make sure it has a grade
+        // A grade must be available.
         if (string.IsNullOrWhiteSpace(Grade))
             return false;
 
+        // Normalize the grade.
         string finalGrade = Grade.Trim().ToUpperInvariant();
 
-        // Check whether the grade is passing. (A,B,C and D) F will return
-        return finalGrade == "A" ||
+        // Check passing grades.
+        return finalGrade == "A+" ||
+               finalGrade == "A" ||
+               finalGrade == "A-" ||
+               finalGrade == "B+" ||
                finalGrade == "B" ||
+               finalGrade == "B-" ||
+               finalGrade == "C+" ||
                finalGrade == "C" ||
-               finalGrade == "D";
-
+               finalGrade == "C-" ||
+               finalGrade == "D+" ||
+               finalGrade == "D" ||
+               finalGrade == "D-";
     }
+
 
 
 }//end Enrollment
