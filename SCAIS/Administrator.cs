@@ -7,25 +7,27 @@
 ///////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
-
-
+using System.Data;
+using SCAIS.DataAccess;
 
 public class Administrator : User
 {
-
     private string staffNo;
+
+   
+    private readonly UserRepository userRepo = new UserRepository();
+    private readonly CourseRepository courseRepo = new CourseRepository();
+    private readonly StudentRepository studentRepo = new StudentRepository();
+    private readonly CourseOfferingRepository offeringRepo = new CourseOfferingRepository();
+    private readonly CourseRequisiteRepository requisiteRepo = new CourseRequisiteRepository();
+    private readonly SpecializationRepository specRepo = new SpecializationRepository();
 
     public Administrator()
     {
-
     }
 
     ~Administrator()
     {
-
     }
 
     public string StaffNo
@@ -38,53 +40,82 @@ public class Administrator : User
         }
     }
 
-
-    /// 
-    /// <param name="u"></param>
     public void ManageUserAccount(User u)
     {
-
+        if (u == null) return;
+       
     }
 
-    /// 
-    /// <param name="c"></param>
     public void ManageCourse(Course c)
     {
-
+        if (c == null) return;
+        
     }
 
-    /// 
-    /// <param name="r"></param>
     public void DefineRequisite(CourseRequisite r)
     {
-
+        if (r == null) return;
     }
 
-    /// 
-    /// <param name="s"></param>
-    /// <param name="a"></param>
     public void AssignAdvisee(Student s, Adviser a)
     {
-
+        if (s == null || a == null) return;
     }
 
-    /// 
-    /// <param name="o"></param>
     public void DefineCourseOffering(CourseOffering o)
     {
-
+        if (o == null) return;
     }
 
-    /// 
-    /// <param name="sp"></param>
     public void MaintainSpecialization(Specialization sp)
     {
-
+        if (sp == null) return;
     }
 
     public void GenerateAdminReport()
     {
-
+        DataTable users = userRepo.GetAllUsers();
+        DataTable courses = courseRepo.GetAllCourses();
+        DataTable students = studentRepo.GetAllStudents();
     }
+
+    
+
+    public bool AddUserAccount(string username, string password, string fullName, string email, string role)
+        => userRepo.AddUser(username, password, fullName, email, role);
+
+    public bool UpdateUserAccount(int userId, string fullName, string email, string role)
+        => userRepo.UpdateUser(userId, fullName, email, role);
+
+    public bool DeleteUserAccount(int userId)
+        => userRepo.DeleteUser(userId);
+
+    public bool AddCourse(string courseCode, string title, int creditHours, string description)
+        => courseRepo.AddCourse(courseCode, title, creditHours, description);
+
+    public bool UpdateCourse(int courseId, string courseCode, string newTitle, int newCredits, string newDesc)
+        => courseRepo.UpdateCourse(courseId, courseCode, newTitle, newCredits, newDesc);
+
+    public bool DeleteCourse(int courseId)
+        => courseRepo.DeleteCourse(courseId);
+
+    public bool AssignAdviseeById(int studentId, int adviserId)
+        => studentRepo.AssignAdviser(studentId, adviserId);
+
+    public bool AddCourseOffering(int courseId, int semesterId, string section, int capacity)
+        => offeringRepo.AddOffering(courseId, semesterId, section, capacity);
+
+    public bool AddRequisite(int courseId, int requiredCourseId, string requisiteType)
+        => requisiteRepo.AddRequisite(courseId, requiredCourseId, requisiteType);
+
+    public bool AddSpecialization(string name, string description)
+        => specRepo.AddSpecialization(name, description);
+
+    public bool DeleteSpecialization(int specializationId)
+        => specRepo.DeleteSpecialization(specializationId);
+
+    public DataTable GetAllUsersReport() => userRepo.GetAllUsers();
+    public DataTable GetAllCoursesReport() => courseRepo.GetAllCourses();
+    public DataTable GetAllStudentsReport() => studentRepo.GetAllStudents();
 
 }//end Administrator

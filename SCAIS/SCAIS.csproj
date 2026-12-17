@@ -83,6 +83,8 @@
     <Compile Include="DataAccess\CourseRepository.cs" />
     <Compile Include="DataAccess\DatabaseHelper.cs" />
     <Compile Include="DataAccess\SemesterRepository.cs" />
+    <Compile Include="DataAccess\StudentRepository.cs" />
+    <Compile Include="DataAccess\UserRepository.cs" />
     <Compile Include="EligibilityChecker.cs" />
     <Compile Include="Enrollment.cs" />
     <Compile Include="Form1.cs">
