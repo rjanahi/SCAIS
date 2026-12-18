@@ -27,5 +27,19 @@ namespace SCAIS.DataAccess
             string query = "DELETE FROM Specializations WHERE specializationId = @Id";
             return DatabaseHelper.ExecuteNonQuery(query, new SqlParameter[] { new SqlParameter("@Id", specializationId) }) > 0;
         }
+        
+        public bool UpdateSpecialization(int specializationId, string name, string description)
+        {
+            string query = @"UPDATE Specializations 
+                     SET name = @Name, description = @Description 
+                     WHERE specializationId = @SpecializationId";
+
+            SqlParameter[] parameters = {
+        new SqlParameter("@SpecializationId", specializationId),
+        new SqlParameter("@Name", name),
+        new SqlParameter("@Description", description ?? "")
+    };
+            return DatabaseHelper.ExecuteNonQuery(query, parameters) > 0;
+        }
     }
 }

@@ -29,5 +29,21 @@ namespace SCAIS.DataAccess
             string query = "DELETE FROM Enrollments WHERE enrollmentId = @Id";
             return DatabaseHelper.ExecuteNonQuery(query, new SqlParameter[] { new SqlParameter("@Id", enrollmentId) }) > 0;
         }
+       
+        public DataTable GetEnrollmentsByStudent(int studentId)
+        {
+            string query = @"SELECT e.enrollmentId, e.studentId, e.offeringId, e.status, e.grade,
+                            co.semesterId, co.section,
+                            c.courseId, c.courseCode, c.title, c.creditHours
+                     FROM Enrollments e
+                     INNER JOIN CourseOfferings co ON e.offeringId = co.offeringId
+                     INNER JOIN Courses c ON co.courseId = c.courseId
+                     WHERE e.studentId = @StudentId";
+
+            SqlParameter[] parameters = {
+        new SqlParameter("@StudentId", studentId)
+    };
+            return DatabaseHelper.ExecuteQuery(query, parameters);
+        }
     }
 }
