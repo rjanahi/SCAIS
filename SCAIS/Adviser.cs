@@ -6,6 +6,7 @@
 //  Original author: User
 ///////////////////////////////////////////////////////////
 
+using SCAIS.DataAccess;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -257,7 +258,25 @@ public class Adviser : User
         if (!string.IsNullOrWhiteSpace(remarks))
             p.AdviserRemarks = remarks.Trim();
 
+        CoursePlanRepository repository =
+            new CoursePlanRepository();
+
+        bool updated = repository.UpdatePlanStatusAndRemarks(
+            p.PlanId,
+            "Approved",
+            remarks,
+            "Submitted"
+        );
+
+        if (!updated)
+        {
+            throw new InvalidOperationException(
+                "Course plan approval failed. " +
+                "The database status may have changed.");
+        }
+
         // Approve the course plan.
+        p.AdviserRemarks = remarks;
         p.SetStatus("Approved");
     }
 
@@ -476,14 +495,13 @@ public class Adviser : User
             StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                "Course plan cannot be approved. " +
-                "Current database status: " + databaseStatus);
+                 "Course plan must be Submitted. " +
+                 "Current database status: " + databaseStatus);
         }
     }
 
     /// 
     /// <param name="s"></param>
-
     public void GenerateProgressionReport(Student student)
     {
         EnsureAssignedAdvisee(student);
@@ -493,11 +511,9 @@ public class Adviser : User
     }
 
 
-
     /// 
     /// <param name="p"></param>
     /// <param name="remarks"></param>
-
     public void ModifyCoursePlan(CoursePlan p, string remarks)
     {
         // Check if the course plan exists.
@@ -528,14 +544,39 @@ public class Adviser : User
             throw new ArgumentException(
                 "Adviser remarks are required for modification.");
 
+        if (p == null)
+            throw new ArgumentNullException(nameof(p));
+
+        if (p.PlanId <= 0)
+            throw new ArgumentException("Invalid course plan ID.");
+
         EnsureOwnedCoursePlan(p);
+        EnsurePlanIsSubmitted(p);
         //TODO
+
+        CoursePlanRepository repository =
+            new CoursePlanRepository();
+
+        bool updated = repository.UpdatePlanStatusAndRemarks(
+            p.PlanId,
+            "Modified",
+            remarks,
+            "Submitted"
+        );
+
+        if (!updated)
+        {
+            throw new InvalidOperationException(
+                "Course plan modification failed. " +
+                "The database status may have changed.");
+        }
 
         // Record the adviser's modification remarks.
         p.AdviserRemarks = remarks.Trim();
 
         // Mark the plan as requiring modifications.
-        p.SetStatus("Needs Modification");
+        p.AdviserRemarks = remarks;
+        p.SetStatus("Modified");
     }
 
     private void EnsureOwnedCoursePlan(CoursePlan plan)

@@ -118,4 +118,17 @@ public class Administrator : User
     public DataTable GetAllCoursesReport() => courseRepo.GetAllCourses();
     public DataTable GetAllStudentsReport() => studentRepo.GetAllStudents();
 
+  
+    public bool UpdateStudentSpecialization(int studentId, int specializationId)
+        => studentRepo.UpdateStudentSpecialization(studentId, specializationId);
+
+    public bool UpdateRequisite(int requisiteId, int requiredCourseId, string requisiteType)
+        => requisiteRepo.UpdateRequisite(requisiteId, requiredCourseId, requisiteType);
+
+    public bool UpdateCourseOffering(int offeringId, int courseId, int semesterId, string section, int capacity)
+        => offeringRepo.UpdateOffering(offeringId, courseId, semesterId, section, capacity);
+
+    public bool UpdateSpecialization(int specializationId, string name, string description)
+        => specRepo.UpdateSpecialization(specializationId, name, description);
+
 }//end Administrator

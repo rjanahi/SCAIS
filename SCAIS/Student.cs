@@ -65,122 +65,70 @@ public class Student : User
         }
     }
 
-
-
     public List<Enrollment> ViewAcademicRecord()
     {
+        if (UserId <= 0)
+            throw new InvalidOperationException(
+                "A valid student UserId is required.");
+
         var studentRepo =
             new SCAIS.DataAccess.StudentRepository();
 
         var enrollmentRepo =
             new SCAIS.DataAccess.EnrollmentRepository();
 
-        var offeringRepo =
-            new SCAIS.DataAccess.CourseOfferingRepository();
+        // Resolve userId to the database studentId.
+        DataTable studentRecords =
+            studentRepo.GetStudentByUserId(UserId);
 
-        var courseRepo =
-            new SCAIS.DataAccess.CourseRepository();
-
-        DataTable students = studentRepo.GetAllStudents();
-        DataTable enrollments = enrollmentRepo.GetAllEnrollments();
-        DataTable offerings = offeringRepo.GetAllOfferings();
-        DataTable courses = courseRepo.GetAllCourses();
-
-        // Resolve the database studentId using UserId.
-        int studentId = 0;
-
-        foreach (DataRow row in students.Rows)
-        {
-            if (Convert.ToInt32(row["userId"]) == UserId)
-            {
-                studentId = Convert.ToInt32(row["studentId"]);
-                break;
-            }
-        }
-
-        if (studentId == 0)
+        if (studentRecords.Rows.Count != 1)
             throw new InvalidOperationException(
                 "Student record could not be found.");
+
+        int studentId = Convert.ToInt32(
+            studentRecords.Rows[0]["studentId"]);
+
+        // The repository joins Enrollments,
+        // CourseOfferings, and Courses.
+        DataTable records =
+            enrollmentRepo.GetEnrollmentsByStudent(studentId);
 
         List<Enrollment> academicRecord =
             new List<Enrollment>();
 
-        foreach (DataRow row in enrollments.Rows)
+        foreach (DataRow row in records.Rows)
         {
-            if (Convert.ToInt32(row["studentId"]) != studentId)
-                continue;
+            Course course = new Course
+            {
+                CourseId = Convert.ToInt32(row["courseId"]),
+                CourseCode = row["courseCode"].ToString(),
+                Title = row["title"].ToString(),
+                CreditHours = Convert.ToInt32(row["creditHours"])
+            };
 
-            int offeringId = Convert.ToInt32(row["offeringId"]);
+            CourseOffering offering = new CourseOffering
+            {
+                OfferingId = Convert.ToInt32(row["offeringId"]),
+                m_Course = course
+            };
 
             Enrollment enrollment = new Enrollment
             {
                 EnrollmentId = Convert.ToInt32(row["enrollmentId"]),
                 StudentId = studentId,
-                OfferingId = offeringId,
-                Status = row["status"].ToString()
+                OfferingId = offering.OfferingId,
+                Status = row["status"].ToString(),
+                Grade = row["grade"] == DBNull.Value
+                    ? null
+                    : row["grade"].ToString(),
+                m_CourseOffering = offering
             };
-
-            if (row["grade"] != DBNull.Value)
-                enrollment.Grade = row["grade"].ToString();
-
-            // Find the related course offering.
-            DataRow matchedOffering = null;
-
-            foreach (DataRow offering in offerings.Rows)
-            {
-                if (Convert.ToInt32(offering["offeringId"]) == offeringId)
-                {
-                    matchedOffering = offering;
-                    break;
-                }
-            }
-
-            if (matchedOffering == null)
-                throw new InvalidOperationException(
-                    "Course offering not found: " + offeringId);
-
-            int courseId =
-                Convert.ToInt32(matchedOffering["courseId"]);
-
-            // Find the course belonging to the offering.
-            DataRow matchedCourse = null;
-
-            foreach (DataRow course in courses.Rows)
-            {
-                if (Convert.ToInt32(course["courseId"]) == courseId)
-                {
-                    matchedCourse = course;
-                    break;
-                }
-            }
-
-            if (matchedCourse == null)
-                throw new InvalidOperationException(
-                    "Course not found: " + courseId);
-
-            Course courseObject = new Course
-            {
-                CourseId = courseId,
-                CourseCode = matchedCourse["courseCode"].ToString(),
-                Title = matchedCourse["title"].ToString(),
-                CreditHours = Convert.ToInt32(
-                    matchedCourse["creditHours"])
-            };
-
-            CourseOffering offeringObject = new CourseOffering
-            {
-                OfferingId = offeringId,
-                m_Course = courseObject
-            };
-
-            enrollment.m_CourseOffering = offeringObject;
 
             academicRecord.Add(enrollment);
         }
 
         return academicRecord;
     }
-
 
     public List<Enrollment> ViewCourseStatus()
     {

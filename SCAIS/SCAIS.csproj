@@ -77,6 +77,8 @@
     <Compile Include="CourseRequisite.cs" />
     <Compile Include="CurriculumCourse.cs" />
     <Compile Include="DataAccess\CourseOfferingRepository.cs" />
+    <Compile Include="DataAccess\CoursePlanItemRepository.cs" />
+    <Compile Include="DataAccess\CoursePlanRepository.cs" />
     <Compile Include="DataAccess\CourseRequisiteRepository.cs" />
     <Compile Include="DataAccess\EnrollmentRepository.cs" />
     <Compile Include="DataAccess\SpecializationRepository.cs" />
