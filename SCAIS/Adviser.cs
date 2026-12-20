@@ -29,6 +29,21 @@ public class Adviser : User
 
     }
 
+    public Adviser(
+    int userId,
+    string fullName,
+    string email,
+    string username,
+    string staffNo,
+    string department,
+    string officeNumber)
+    : base(userId, fullName, email, username, "Adviser")
+    {
+        StaffNo = staffNo;
+        Department = department;
+        OfficeNo = officeNumber;
+    }
+
     ~Adviser()
     {
 

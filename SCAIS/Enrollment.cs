@@ -83,8 +83,6 @@ public class Enrollment
         }
     }
 
-
-
     public bool IsPassed()
     {
         // Only completed courses can be considered passed.
