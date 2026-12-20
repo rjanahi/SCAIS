@@ -24,6 +24,11 @@ public abstract class User
     private string role;
     public Notification m_Notification;
 
+    public User()
+    {
+
+    }
+
     public User(
         int userId,
         string fullName,
@@ -36,11 +41,6 @@ public abstract class User
         Email = email;
         Username = username;
         Role = role;
-    }
-
-    public User()
-    {
-
     }
 
 

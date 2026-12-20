@@ -26,6 +26,17 @@ public class Administrator : User
     {
     }
 
+    public Administrator(
+         int userId,
+         string fullName,
+         string email,
+         string username,
+         string staffNo)
+ : base(userId, fullName, email, username, "Administrator")
+    {
+        StaffNo = staffNo;
+    }
+
     ~Administrator()
     {
     }

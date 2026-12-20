@@ -26,7 +26,21 @@ public class Student : User
 
     public Student()
     {
+    }
 
+    public Student(
+        int userId,
+        string fullName,
+        string email,
+        string username,
+        string studentNo,
+        int yearLevel,
+        double gpa)
+        : base(userId, fullName, email, username, "Student")
+    {
+        StudentNo = studentNo;
+        YearLevel = yearLevel;
+        GPA = gpa;
     }
 
     ~Student()
