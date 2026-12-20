@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="Setting" Type="System.String" Scope="User">
-      <Value Profile="(Default)">Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=C:\Users\Computia.ME\Desktop\OOD\Project\SCAIS\SCAIS\Database.mdf;Integrated Security=True</Value>
+      <Value Profile="(Default)" />
     </Setting>
   </Settings>
 </SettingsFile>

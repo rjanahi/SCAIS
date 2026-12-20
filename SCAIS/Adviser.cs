@@ -8,8 +8,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
-using System.IO;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
 
 
 
@@ -63,47 +64,136 @@ public class Adviser : User
     }
 
 
+
     public List<Student> ViewAssignedAdvisees()
     {
+        if (UserId <= 0)
+            throw new InvalidOperationException(
+                "A valid adviser UserId is required.");
 
-        return null;
+        // Retrieve adviser identifiers from the database.
+        DataTable advisers =
+            SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+                "SELECT adviserId, userId FROM Advisers");
+
+        int adviserId = 0;
+
+        // Convert the adviser's UserId into adviserId.
+        foreach (DataRow row in advisers.Rows)
+        {
+            if (Convert.ToInt32(row["userId"]) == UserId)
+            {
+                adviserId = Convert.ToInt32(row["adviserId"]);
+                break;
+            }
+        }
+
+        if (adviserId == 0)
+            throw new InvalidOperationException(
+                "Adviser record could not be found.");
+
+        // Retrieve students through Fatima's repository.
+        var studentRepo =
+            new SCAIS.DataAccess.StudentRepository();
+
+        DataTable students = studentRepo.GetAllStudents();
+
+        List<Student> assignedAdvisees = new List<Student>();
+
+        foreach (DataRow row in students.Rows)
+        {
+            if (row["adviserId"] == DBNull.Value)
+                continue;
+
+            if (Convert.ToInt32(row["adviserId"]) != adviserId)
+                continue;
+
+            // Construct the existing Student domain object.
+            Student student = new Student
+            {
+                UserId = Convert.ToInt32(row["userId"]),
+                StudentNo = row["studentNo"].ToString(),
+                YearLevel = Convert.ToInt32(row["yearLevel"]),
+                GPA = Convert.ToDouble(row["gpa"])
+            };
+
+            assignedAdvisees.Add(student);
+        }
+
+        return assignedAdvisees;
     }
+
 
     /// 
     /// <param name="s"></param>
 
-    public List<Enrollment> ViewAdviseeHistory(Student s)
+    public List<Enrollment> ViewAdviseeHistory(Student student)
     {
-        // Check that the student exists.
-        if (s == null)
-            return new List<Enrollment>();
+        EnsureAssignedAdvisee(student);
 
-        // Retrieve the student's academic record.
-        List<Enrollment> academicRecord = s.ViewAcademicRecord();
-
-        // Return an empty list if no records are available.
-        return academicRecord ?? new List<Enrollment>();
+        return student.ViewAcademicRecord();
     }
 
+    private void EnsureAssignedAdvisee(Student student)
+    {
+        if (student == null)
+            throw new ArgumentNullException(nameof(student));
+
+        if (student.UserId <= 0)
+            throw new ArgumentException(
+                "A valid student UserId is required.",
+                nameof(student));
+
+        // Reuse our existing database-connected method.
+        List<Student> advisees = ViewAssignedAdvisees();
+
+        bool isAssigned = advisees.Any(
+            advisee => advisee.UserId == student.UserId
+        );
+
+        if (!isAssigned)
+            throw new UnauthorizedAccessException(
+                "This student is not assigned to the adviser.");
+    }
 
     /// 
     /// <param name="s"></param>
+
 
     public List<Course> RecommendCourses(Student s)
     {
-        // Validate the student.
-        if (s == null)
-            return new List<Course>();
+        // Verify the student belongs to this adviser.
+        EnsureAssignedAdvisee(s);
 
-        // Retrieve courses the student is eligible to take.
-        List<Course> eligibleCourses = s.ViewEligibleCourses();
+        // Retrieve courses
+        var courseRepo =
+            new SCAIS.DataAccess.CourseRepository();
 
-        // Return an empty list if no courses are available.
-        if (eligibleCourses == null)
-            return new List<Course>();
+        DataTable courses = courseRepo.GetAllCourses();
 
-        // Return the eligible courses as recommendations.
-        return eligibleCourses;
+        // Chck eligibility
+        EligibilityChecker checker = new EligibilityChecker();
+
+        //Recommendation list
+        List<Course> recommendations = new List<Course>();
+
+        foreach (DataRow row in courses.Rows)
+        {
+            Course course = new Course
+            {
+                CourseId = Convert.ToInt32(row["courseId"]),
+                CourseCode = row["courseCode"].ToString(),
+                Title = row["title"].ToString(),
+                CreditHours = Convert.ToInt32(row["creditHours"])
+            };
+
+            if (checker.IsEligible(s, course))
+            {
+                recommendations.Add(course);
+            }
+        }
+
+        return recommendations;
     }
 
 
@@ -125,13 +215,9 @@ public class Adviser : User
             throw new InvalidOperationException(
                 "Course plan status is missing.");
 
-        // TODO: Retrieve all items belonging to this plan
+        EnsureOwnedCoursePlan(p);
 
-        // TODO: Validate the selected courses using
-        // EligibilityChecker.
-
-        // TODO: Verify that the plan belongs to an
-        // advisee assigned to this adviser.
+        //TODO
     }
 
     /// 
@@ -163,11 +249,9 @@ public class Adviser : User
                 "Course plan is already approved.");
         }
 
-        // TODO: Verify the plan belongs to an assigned advisee.
-
-        // TODO: Ensure all selected courses have been validated.
-
-        // TODO: Save the approval through Fatima's data layer.
+        EnsureOwnedCoursePlan(p);
+        EnsurePlanIsSubmitted(p);
+        EnsurePlanCoursesEligible(p);
 
         // Record the adviser's remarks, if provided.
         if (!string.IsNullOrWhiteSpace(remarks))
@@ -178,23 +262,236 @@ public class Adviser : User
     }
 
 
+    private void EnsurePlanCoursesEligible(CoursePlan plan)
+    {
+        if (plan == null || plan.PlanId <= 0)
+            throw new ArgumentException("Invalid course plan.");
+
+        // Retrieve the plan owner and every selected offering.
+        // LEFT JOIN allows us to detect broken relationships.
+        string query = @"
+        SELECT
+            cp.studentId,
+            s.userId,
+            cpi.planItemId,
+            co.offeringId,
+            co.semesterId,
+            c.courseId,
+            c.courseCode,
+            c.title
+        FROM CoursePlans cp
+        LEFT JOIN Students s
+            ON cp.studentId = s.studentId
+        LEFT JOIN CoursePlanItems cpi
+            ON cp.planId = cpi.planId
+        LEFT JOIN CourseOfferings co
+            ON cpi.offeringId = co.offeringId
+        LEFT JOIN Courses c
+            ON co.courseId = c.courseId
+        WHERE cp.planId = @PlanId";
+
+        var parameters = new[]
+        {
+        new SqlParameter("@PlanId", plan.PlanId)
+    };
+
+        DataTable records =
+            SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+                query, parameters);
+
+        if (records.Rows.Count == 0)
+            throw new InvalidOperationException(
+                "Course plan not found.");
+
+        // Resolve the student who owns the plan.
+        if (records.Rows[0]["userId"] == DBNull.Value)
+            throw new InvalidOperationException(
+                "Plan owner could not be found.");
+
+        Student student = new Student
+        {
+            UserId = Convert.ToInt32(
+                records.Rows[0]["userId"])
+        };
+
+        // Convert the actual plan items into Course objects.
+        List<Course> plannedCourses = new List<Course>();
+        List<int> plannedCourseIds = new List<int>();
+        Dictionary<int, int> plannedCourseSemesters = new Dictionary<int, int>();
+
+        foreach (DataRow row in records.Rows)
+        {
+            if (row["planItemId"] == DBNull.Value)
+                throw new InvalidOperationException(
+                    "Course plan contains no courses.");
+
+            if (row["offeringId"] == DBNull.Value ||
+                row["courseId"] == DBNull.Value)
+                throw new InvalidOperationException(
+                    "Course plan contains an invalid offering.");
+
+            int courseId = Convert.ToInt32(row["courseId"]);
+
+            if (plannedCourseIds.Contains(courseId))
+                throw new InvalidOperationException(
+                    "Duplicate course in plan: " + courseId);
+
+            if (row["semesterId"] == DBNull.Value)
+                throw new InvalidOperationException(
+                    "Course offering has no semester.");
+
+            plannedCourseSemesters.Add(
+                courseId,
+                Convert.ToInt32(row["semesterId"])
+            );
+
+
+            plannedCourses.Add(new Course
+            {
+                CourseId = courseId,
+                CourseCode = row["courseCode"].ToString(),
+                Title = row["title"].ToString()
+            });
+
+            plannedCourseIds.Add(courseId);
+        }
+
+        // Retrieve the student's actual academic history.
+        List<Enrollment> academicRecord =
+            student.ViewAcademicRecord();
+
+        if (academicRecord == null)
+            throw new InvalidOperationException(
+                "Academic record could not be verified.");
+
+        List<int> completedCourseIds = new List<int>();
+
+        foreach (Enrollment enrollment in academicRecord)
+        {
+            if (enrollment == null ||
+                enrollment.m_CourseOffering == null ||
+                enrollment.m_CourseOffering.m_Course == null)
+            {
+                throw new InvalidOperationException(
+                    "Invalid academic record.");
+            }
+
+            if (!enrollment.IsPassed())
+                continue;
+
+            int completedId =
+                enrollment.m_CourseOffering.m_Course.CourseId;
+
+            if (completedId <= 0)
+                throw new InvalidOperationException(
+                    "Invalid completed course ID.");
+
+            if (!completedCourseIds.Contains(completedId))
+                completedCourseIds.Add(completedId);
+        }
+
+        EligibilityChecker checker = new EligibilityChecker();
+
+        // Validate every course against the entire plan.
+        foreach (Course course in plannedCourses)
+        {
+            List<Course> prerequisites =
+                course.GetPrerequisites();
+
+            List<Course> corequisites =
+                course.GetCorequisites();
+
+
+            foreach (Course corequisite in corequisites)
+            {
+                // A previously completed corequisite is satisfied.
+                if (completedCourseIds.Contains(corequisite.CourseId))
+                    continue;
+
+                // Validate a corequisite included in the same plan.
+                if (plannedCourseSemesters.ContainsKey(corequisite.CourseId))
+                {
+                    int courseSemester =
+                        plannedCourseSemesters[course.CourseId];
+
+                    int corequisiteSemester =
+                        plannedCourseSemesters[corequisite.CourseId];
+
+                    if (courseSemester != corequisiteSemester)
+                    {
+                        throw new InvalidOperationException(
+                            "Cannot approve course plan. " +
+                            course.Title + " and " +
+                            corequisite.Title +
+                            " must be taken in the same semester.");
+                    }
+                }
+            }
+
+            var result = checker.ValidateCourse(
+                course,
+                completedCourseIds,
+                prerequisites,
+                corequisites,
+                plannedCourseIds
+            );
+
+            if (!result.IsEligible)
+            {
+                throw new InvalidOperationException(
+                    "Cannot approve course plan. " +
+                    course.Title + ": " + result.Warning
+                );
+            }
+        }
+    }
+
+    private void EnsurePlanIsSubmitted(CoursePlan plan)
+    {
+        string query = @"
+        SELECT status
+        FROM CoursePlans
+        WHERE planId = @PlanId";
+
+        var parameters = new[]
+        {
+        new SqlParameter("@PlanId", plan.PlanId)
+    };
+
+        DataTable result =
+            SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+                query, parameters);
+
+        if (result.Rows.Count != 1)
+        {
+            throw new InvalidOperationException(
+                "Course plan could not be found.");
+        }
+
+        string databaseStatus =
+            result.Rows[0]["status"].ToString();
+
+        if (!databaseStatus.Equals(
+            "Submitted",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Course plan cannot be approved. " +
+                "Current database status: " + databaseStatus);
+        }
+    }
+
     /// 
     /// <param name="s"></param>
 
-    public void GenerateProgressionReport(Student s)
+    public void GenerateProgressionReport(Student student)
     {
-        // Check that the student exists.
-        if (s == null)
-            throw new ArgumentNullException(nameof(s));
+        EnsureAssignedAdvisee(student);
 
-        // TODO: Verify that the student is assigned to this adviser.
-
-        // Use the existing ReportGenerator class.
-        ReportGenerator reportGenerator = new ReportGenerator();
-
-        // Generate the student's academic progression report.
-        reportGenerator.ProgressionReport(s);
+        ReportGenerator generator = new ReportGenerator();
+        generator.ProgressionReport(student);
     }
+
 
 
     /// 
@@ -231,17 +528,57 @@ public class Adviser : User
             throw new ArgumentException(
                 "Adviser remarks are required for modification.");
 
-        // TODO: Verify the plan belongs to an assigned advisee.
-
-        // TODO: Retrieve and validate the plan's course items.
-
-        // TODO: Save changes through Fatima's data layer.
+        EnsureOwnedCoursePlan(p);
+        //TODO
 
         // Record the adviser's modification remarks.
         p.AdviserRemarks = remarks.Trim();
 
         // Mark the plan as requiring modifications.
         p.SetStatus("Needs Modification");
+    }
+
+    private void EnsureOwnedCoursePlan(CoursePlan plan)
+    {
+        if (plan == null)
+            throw new ArgumentNullException(nameof(plan));
+
+        if (plan.PlanId <= 0)
+            throw new ArgumentException(
+                "A valid course plan ID is required.");
+
+        if (UserId <= 0)
+            throw new InvalidOperationException(
+                "A valid adviser UserId is required.");
+
+        // Verify ownership using the database relationships.
+        string query = @"
+        SELECT cp.planId
+        FROM CoursePlans cp
+        INNER JOIN Students s
+            ON cp.studentId = s.studentId
+        INNER JOIN Advisers a
+            ON s.adviserId = a.adviserId
+        WHERE cp.planId = @PlanId
+          AND a.userId = @AdviserUserId";
+
+        SqlParameter[] parameters =
+        {
+        new SqlParameter("@PlanId", plan.PlanId),
+        new SqlParameter("@AdviserUserId", UserId)
+    };
+
+        DataTable result =
+            SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+                query,
+                parameters
+            );
+
+        if (result.Rows.Count == 0)
+        {
+            throw new UnauthorizedAccessException(
+                "Course plan does not belong to an assigned advisee.");
+        }
     }
 
 

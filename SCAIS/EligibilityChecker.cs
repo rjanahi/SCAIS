@@ -98,12 +98,23 @@ public class EligibilityChecker {
                 completedCourseIds.Add(completedCourseId);
         }
 
-        // TODO: Retrieve planned course IDs when
-        // course-plan data access is available.
-        //
-        // Corequisite validation requires the actual selected courses
+        
+        // Corequisites require actual course-plan information.
+        if (corequisites.Count > 0)
+        {
+            return (false,
+                "Course plan information is required to validate corequisites.");
+        }
 
-        return (false, "Course plan information is not yet available.");
+        // Courses without corequisites can be fully checked
+        // using their completed courses and prerequisites.
+        return ValidateCourse(
+            course,
+            completedCourseIds,
+            prerequisites,
+            corequisites,
+            new List<int>()
+        );
     }
 
     //checks whether the student is eligible to take a course

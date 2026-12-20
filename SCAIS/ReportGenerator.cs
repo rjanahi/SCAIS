@@ -74,7 +74,7 @@ public class ReportGenerator {
             }
             else if (!string.IsNullOrWhiteSpace(enrollment.Status) &&
                      enrollment.Status.Equals(
-                         "InProgress",
+                         "In-Progress",
                          StringComparison.OrdinalIgnoreCase))
             {
                 inProgressCourses++;

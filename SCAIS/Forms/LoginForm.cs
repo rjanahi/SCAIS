@@ -1,6 +1,7 @@
-using System;
-using System.Windows.Forms;
 using SCAIS.Data;
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace SCAIS.Forms
 {
@@ -26,10 +27,10 @@ namespace SCAIS.Forms
         {
             switch (role)
             {
-                case "Student":       return new ConcreteStudentFactory();
-                case "Adviser":       return new ConcreteAdvisorFactory();
+                case "Student": return new ConcreteStudentFactory();
+                case "Adviser": return new ConcreteAdvisorFactory();
                 case "Administrator": return new ConcreteAdministratorFactory();
-                default:              return null;
+                default: return null;
             }
         }
 

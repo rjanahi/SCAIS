@@ -8,8 +8,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Data;
 using System.IO;
+using System.Text;
 
 
 
@@ -83,16 +84,80 @@ public class Course
     }
 
 
+
     public List<Course> GetPrerequisites()
     {
-
-        return null;
+        return GetRequiredCourses("Prerequisite");
     }
 
     public List<Course> GetCorequisites()
     {
-
-        return null;
+        return GetRequiredCourses("Corequisite");
     }
+
+    // Shared helper for retrieving either type of requisite.
+    private List<Course> GetRequiredCourses(string requisiteType)
+    {
+        if (CourseId <= 0)
+            throw new InvalidOperationException(
+                "A valid CourseId is required.");
+
+        var requisiteRepo =
+            new SCAIS.DataAccess.CourseRequisiteRepository();
+
+        var courseRepo =
+            new SCAIS.DataAccess.CourseRepository();
+
+        DataTable requisites = requisiteRepo.GetAllRequisites();
+        DataTable courses = courseRepo.GetAllCourses();
+
+        List<Course> requiredCourses = new List<Course>();
+
+        foreach (DataRow requisite in requisites.Rows)
+        {
+            int targetCourseId =
+                Convert.ToInt32(requisite["courseId"]);
+
+            if (targetCourseId != CourseId)
+                continue;
+
+            string type = requisite["requisiteType"].ToString();
+
+            if (!string.Equals(
+                type.Trim(),
+                requisiteType,
+                StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            int requiredId =
+                Convert.ToInt32(requisite["requiredCourseId"]);
+
+            bool found = false;
+
+            foreach (DataRow row in courses.Rows)
+            {
+                if (Convert.ToInt32(row["courseId"]) != requiredId)
+                    continue;
+
+                requiredCourses.Add(new Course
+                {
+                    CourseId = requiredId,
+                    CourseCode = row["courseCode"].ToString(),
+                    Title = row["title"].ToString(),
+                    CreditHours = Convert.ToInt32(row["creditHours"])
+                });
+
+                found = true;
+                break;
+            }
+
+            if (!found)
+                throw new InvalidOperationException(
+                    "Required course not found: " + requiredId);
+        }
+
+        return requiredCourses;
+    }
+
 
 }//end Course

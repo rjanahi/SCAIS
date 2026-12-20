@@ -50,6 +50,9 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data.SqlClient, Version=4.6.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Data.SqlClient.4.9.1\lib\net462\System.Data.SqlClient.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -73,14 +76,17 @@
     <Compile Include="CoursePlanItem.cs" />
     <Compile Include="CourseRequisite.cs" />
     <Compile Include="CurriculumCourse.cs" />
+    <Compile Include="DataAccess\CourseOfferingRepository.cs" />
+    <Compile Include="DataAccess\CourseRequisiteRepository.cs" />
+    <Compile Include="DataAccess\EnrollmentRepository.cs" />
+    <Compile Include="DataAccess\SpecializationRepository.cs" />
+    <Compile Include="DataAccess\CourseRepository.cs" />
+    <Compile Include="DataAccess\DatabaseHelper.cs" />
+    <Compile Include="DataAccess\SemesterRepository.cs" />
+    <Compile Include="DataAccess\StudentRepository.cs" />
+    <Compile Include="DataAccess\UserRepository.cs" />
     <Compile Include="EligibilityChecker.cs" />
     <Compile Include="Enrollment.cs" />
-    <Compile Include="Form1.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </Compile>
     <Compile Include="Data\LoginService.cs" />
     <Compile Include="Forms\AdminDashboardForm.cs">
       <SubType>Form</SubType>
@@ -131,9 +137,6 @@
     <Compile Include="Subject.cs" />
     <Compile Include="User.cs" />
     <Compile Include="UserFactory.cs" />
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -143,6 +146,7 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
