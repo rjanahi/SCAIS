@@ -6,8 +6,9 @@ namespace SCAIS.DataAccess
 {
     public class DatabaseHelper
     {
-        // |DataDirectory| is the folder the program runs from (bin\Debug). The project copies
-        // Database.mdf there on build, so this works on every team member's PC without editing.
+        // |DataDirectory| is set in Program.cs to the project folder when run from Visual Studio,
+        // so the app and Server Explorer use the same Database.mdf. Otherwise it is the folder the
+        // program runs from. No PC-specific path, so it works on every team member's PC.
         private static readonly string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\Database.mdf;Integrated Security=True;Connect Timeout=30";
 
         public static SqlConnection GetConnection()

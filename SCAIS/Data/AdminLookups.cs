@@ -14,7 +14,13 @@ namespace SCAIS.Data
         public static DataTable Users()
         {
             return DatabaseHelper.ExecuteQuery(
-                "SELECT userId, username, fullName, email, role FROM Users ORDER BY role, username");
+                @"SELECT u.userId, u.username, u.fullName, u.email, u.role,
+                         COALESCE(s.studentNo, a.staffNo, ad.staffNo) AS idNumber
+                  FROM Users u
+                  LEFT JOIN Students s ON s.userId = u.userId
+                  LEFT JOIN Advisers a ON a.userId = u.userId
+                  LEFT JOIN Administrators ad ON ad.userId = u.userId
+                  ORDER BY u.role, u.username");
         }
 
         public static DataTable Courses()

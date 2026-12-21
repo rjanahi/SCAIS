@@ -95,6 +95,21 @@ public class Administrator : User
     public bool AddUserAccount(string username, string password, string fullName, string email, string role)
         => userRepo.AddUser(username, password, fullName, email, role);
 
+    // A new account is saved in Users and in the table for its role (Students, Advisers
+    // or Administrators), each with its own fields.
+    public bool AddStudentAccount(string username, string password, string fullName, string email,
+        string studentNo, double? gpa, int yearLevel, int specializationId, int adviserId)
+        => userRepo.AddStudentUser(username, password, fullName, email, studentNo, gpa, yearLevel,
+            specializationId, adviserId);
+
+    public bool AddAdviserAccount(string username, string password, string fullName, string email,
+        string staffNo, string department, string officeNo)
+        => userRepo.AddAdviserUser(username, password, fullName, email, staffNo, department, officeNo);
+
+    public bool AddAdministratorAccount(string username, string password, string fullName, string email,
+        string staffNo)
+        => userRepo.AddAdministratorUser(username, password, fullName, email, staffNo);
+
     public bool UpdateUserAccount(int userId, string fullName, string email, string role)
         => userRepo.UpdateUser(userId, fullName, email, role);
 

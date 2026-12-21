@@ -24,6 +24,10 @@ namespace SCAIS.Forms
         private DataGridView gridUsers, gridCourses, gridRequisites, gridStudents, gridOfferings, gridSpecs;
         private TextBox txtUserName, txtUserPassword, txtUserFullName, txtUserEmail;
         private ComboBox cboUserRole;
+        // Extra fields for each role. Only the row for the chosen role is shown.
+        private FlowLayoutPanel studentFields, adviserFields, adminFields;
+        private TextBox txtStudentNo, txtStudentGpa, txtAdviserStaffNo, txtAdviserDept, txtAdviserOffice, txtAdminStaffNo;
+        private ComboBox cboStudentYear, cboStudentSpec, cboStudentAdviser;
         private TextBox txtCourseCode, txtCourseTitle, txtCourseCredits, txtCourseDesc;
         private ComboBox cboReqCourse, cboReqRequired, cboReqType;
         private ComboBox cboAdviser;
@@ -61,6 +65,8 @@ namespace SCAIS.Forms
             FillCombo(cboOfferCourse, AdminLookups.Courses(), "courseCode", "courseId");
             FillCombo(cboOfferSemester, AdminLookups.Semesters(), "label", "semesterId");
             FillCombo(cboAdviser, AdminLookups.Advisers(), "name", "adviserId");
+            FillCombo(cboStudentAdviser, AdminLookups.Advisers(), "name", "adviserId");
+            FillCombo(cboStudentSpec, AdminLookups.Specializations(), "name", "specializationId");
         }
 
         // ------------------------------------------------------------------
@@ -77,9 +83,40 @@ namespace SCAIS.Forms
             txtUserEmail = AddText(inputs, "Email", 150);
             cboUserRole = AddCombo(inputs, "Role", 110);
             cboUserRole.Items.AddRange(new object[] { "Student", "Adviser", "Administrator" });
-            AddButton(inputs, "Add", AddUser_Click);
-            AddButton(inputs, "Update selected", UpdateUser_Click);
-            AddButton(inputs, "Delete selected", DeleteUser_Click);
+
+            // A second strip, under the first, with the fields the chosen role needs and the buttons.
+            FlowLayoutPanel roleStrip = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 64,
+                Padding = new Padding(4, 4, 4, 0),
+                WrapContents = false,
+                AutoScroll = true
+            };
+            tabUsers.Controls.Add(roleStrip); // added last, so it docks below the first strip
+
+            studentFields = AddRoleGroup(roleStrip);
+            txtStudentNo = AddText(studentFields, "Student no.", 80);
+            txtStudentGpa = AddText(studentFields, "GPA (optional)", 70);
+            cboStudentYear = AddCombo(studentFields, "Year level", 55);
+            cboStudentYear.Items.AddRange(new object[] { 1, 2, 3, 4 });
+            cboStudentSpec = AddCombo(studentFields, "Specialization", 140);
+            cboStudentAdviser = AddCombo(studentFields, "Adviser", 180);
+
+            adviserFields = AddRoleGroup(roleStrip);
+            txtAdviserStaffNo = AddText(adviserFields, "Staff no.", 90);
+            txtAdviserDept = AddText(adviserFields, "Department", 170);
+            txtAdviserOffice = AddText(adviserFields, "Office no.", 90);
+
+            adminFields = AddRoleGroup(roleStrip);
+            txtAdminStaffNo = AddText(adminFields, "Staff no.", 90);
+
+            AddButton(roleStrip, "Add", AddUser_Click);
+            AddButton(roleStrip, "Update selected", UpdateUser_Click);
+            AddButton(roleStrip, "Delete selected", DeleteUser_Click);
+
+            cboUserRole.SelectedIndexChanged += (s, e) => ShowRoleFields();
+            ShowRoleFields();
 
             gridUsers.SelectionChanged += (s, e) =>
             {
@@ -93,6 +130,26 @@ namespace SCAIS.Forms
             };
         }
 
+        private static FlowLayoutPanel AddRoleGroup(FlowLayoutPanel strip)
+        {
+            FlowLayoutPanel group = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                WrapContents = false,
+                Margin = new Padding(0)
+            };
+            strip.Controls.Add(group);
+            return group;
+        }
+
+        /// <summary>Shows only the extra fields of the role chosen in the Role list.</summary>
+        private void ShowRoleFields()
+        {
+            studentFields.Visible = cboUserRole.Text == "Student";
+            adviserFields.Visible = cboUserRole.Text == "Adviser";
+            adminFields.Visible = cboUserRole.Text == "Administrator";
+        }
+
         private void AddUser_Click(object sender, EventArgs e)
         {
             if (!Required(txtUserName, txtUserPassword, txtUserFullName, txtUserEmail) || !RequiredCombo(cboUserRole))
@@ -103,8 +160,49 @@ namespace SCAIS.Forms
                 return;
             }
 
-            Save(() => admin.AddUserAccount(txtUserName.Text.Trim(), txtUserPassword.Text,
-                txtUserFullName.Text.Trim(), txtUserEmail.Text.Trim(), cboUserRole.Text), "Account added.");
+            string username = txtUserName.Text.Trim(), password = txtUserPassword.Text;
+            string fullName = txtUserFullName.Text.Trim(), email = txtUserEmail.Text.Trim();
+
+            switch (cboUserRole.Text)
+            {
+                case "Student":
+                    if (!Required(txtStudentNo) || !RequiredCombo(cboStudentYear) ||
+                        !RequiredCombo(cboStudentSpec) || !RequiredCombo(cboStudentAdviser))
+                        return;
+                    double? gpa = null;
+                    if (txtStudentGpa.Text.Trim().Length > 0)
+                    {
+                        double value;
+                        if (!double.TryParse(txtStudentGpa.Text.Trim(), out value) || value < 0 || value > 4)
+                        {
+                            Warn("GPA must be a number from 0 to 4, or left empty.");
+                            txtStudentGpa.Focus();
+                            return;
+                        }
+                        gpa = value;
+                    }
+                    int year = (int)cboStudentYear.SelectedItem;
+                    int specId = (int)cboStudentSpec.SelectedValue;
+                    int adviserId = (int)cboStudentAdviser.SelectedValue;
+                    Save(() => admin.AddStudentAccount(username, password, fullName, email,
+                        txtStudentNo.Text.Trim(), gpa, year, specId, adviserId), "Student account added.");
+                    break;
+
+                case "Adviser":
+                    if (!Required(txtAdviserStaffNo, txtAdviserDept, txtAdviserOffice))
+                        return;
+                    Save(() => admin.AddAdviserAccount(username, password, fullName, email,
+                        txtAdviserStaffNo.Text.Trim(), txtAdviserDept.Text.Trim(), txtAdviserOffice.Text.Trim()),
+                        "Adviser account added.");
+                    break;
+
+                default:
+                    if (!Required(txtAdminStaffNo))
+                        return;
+                    Save(() => admin.AddAdministratorAccount(username, password, fullName, email,
+                        txtAdminStaffNo.Text.Trim()), "Administrator account added.");
+                    break;
+            }
         }
 
         private void UpdateUser_Click(object sender, EventArgs e)
@@ -112,6 +210,12 @@ namespace SCAIS.Forms
             DataRow row = SelectedOrWarn(gridUsers);
             if (row == null || !Required(txtUserFullName, txtUserEmail) || !RequiredCombo(cboUserRole))
                 return;
+            if (cboUserRole.Text != row["role"].ToString())
+            {
+                Warn("The role of an existing account cannot be changed, because each role has its own record. " +
+                     "Delete the account and add it again with the new role.");
+                return;
+            }
 
             Save(() => admin.UpdateUserAccount(Convert.ToInt32(row["userId"]), txtUserFullName.Text.Trim(),
                 txtUserEmail.Text.Trim(), cboUserRole.Text), "Account updated.");
@@ -402,7 +506,8 @@ namespace SCAIS.Forms
                 if (char.IsUpper(c) && text.Length > 0) text.Append(' ');
                 text.Append(text.Length == 0 ? char.ToUpper(c) : c);
             }
-            return text.ToString().Replace(" Id", " ID").Replace("Gpa", "GPA");
+            string heading = text.ToString().Replace(" Id", " ID").Replace("Gpa", "GPA");
+            return heading.StartsWith("Id ") ? "ID" + heading.Substring(2) : heading;
         }
 
         private static TextBox AddText(FlowLayoutPanel panel, string caption, int width)
