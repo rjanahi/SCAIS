@@ -128,6 +128,9 @@ public class Adviser : User
             Student student = new Student
             {
                 UserId = Convert.ToInt32(row["userId"]),
+                FullName = row["fullName"].ToString(),
+                Email = row["email"].ToString(),
+                Username = row["username"].ToString(),
                 StudentNo = row["studentNo"].ToString(),
                 YearLevel = Convert.ToInt32(row["yearLevel"]),
                 GPA = Convert.ToDouble(row["gpa"])

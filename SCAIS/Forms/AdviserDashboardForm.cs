@@ -25,8 +25,8 @@ namespace SCAIS.Forms
             this.adviser = adviser;
             ShowSignedInUser("Adviser", adviser);
 
-            UiStyle.SetupGrid(gridHistory, "Course", "Grade", "Status");
-            UiStyle.SetupGrid(gridRecommended, "Course Code", "Title", "Credits", "Type");
+            UiStyle.SetupGrid(gridHistory, "Course Code", "Title", "Credits", "Grade", "Status");
+            UiStyle.SetupGrid(gridRecommended, "Course Code", "Title", "Credits");
             UiStyle.SetupGrid(gridPlan, "Course Code", "Title", "Credits", "Recommended");
             UiStyle.SetupGrid(gridReport); // columns come from the chosen report's table
 
@@ -50,13 +50,16 @@ namespace SCAIS.Forms
         private void LoadAdvisees()
         {
             lstAdvisees.Items.Clear();
-            foreach (Student student in UiStyle.OrEmpty(adviser.ViewAssignedAdvisees()))
+            UiStyle.Run(this, () =>
             {
-                if (student != null)
+                foreach (Student student in UiStyle.OrEmpty(adviser.ViewAssignedAdvisees()))
                 {
-                    lstAdvisees.Items.Add(student);
+                    if (student != null)
+                    {
+                        lstAdvisees.Items.Add(student);
+                    }
                 }
-            }
+            });
         }
 
         private void lstAdvisees_SelectedIndexChanged(object sender, EventArgs e)
@@ -68,10 +71,13 @@ namespace SCAIS.Forms
                 return;
             }
 
-            LoadHistory();
-            LoadRecommendations();
-            LoadPlanForReview();
             ClearReport();
+            UiStyle.Run(this, () =>
+            {
+                LoadHistory();
+                LoadRecommendations();
+                LoadPlanForReview();
+            });
         }
 
         // ------------------------------------------------------------------
@@ -85,13 +91,16 @@ namespace SCAIS.Forms
             {
                 if (enrollment != null)
                 {
-                    // TODO(Reem): course code/title column once Course exposes its properties.
-                    gridHistory.Rows.Add("", enrollment.Grade, enrollment.Status);
+                    Course course = enrollment.m_CourseOffering.m_Course;
+                    gridHistory.Rows.Add(course.CourseCode, course.Title, course.CreditHours,
+                        enrollment.Grade ?? "", EnrollmentReport.GroupOf(enrollment));
                 }
             }
 
-            // TODO(Reem): Specialization needs a public Name property.
-            lblSpecialization.Text = "Specialization: -";
+            string specialization = selectedStudent.GetSpecializationName();
+            lblSpecialization.Text = string.Format("Student no. {0}   |   GPA {1:0.00}   |   Year {2}   |   Specialization: {3}",
+                selectedStudent.StudentNo, selectedStudent.GPA, selectedStudent.YearLevel,
+                specialization.Length == 0 ? "-" : specialization);
         }
 
         // ------------------------------------------------------------------
@@ -105,8 +114,7 @@ namespace SCAIS.Forms
             {
                 if (course != null)
                 {
-                    // TODO(Reem): Course properties needed to fill the columns.
-                    gridRecommended.Rows.Add("", "", "", "");
+                    gridRecommended.Rows.Add(course.CourseCode, course.Title, course.CreditHours);
                 }
             }
         }
@@ -118,17 +126,41 @@ namespace SCAIS.Forms
         /// <summary>Loads the student's current plan so the adviser can approve or modify it.</summary>
         private CoursePlan CurrentPlan()
         {
-            // TODO(Reem/Fatima): load the student's latest submitted plan from the database.
-            return selectedStudent.ViewApprovedCourses();
+            CoursePlan plan = selectedStudent.ViewApprovedCourses();
+            if (plan != null)
+            {
+                // Observer pattern: when the adviser approves or modifies the plan,
+                // SetStatus() notifies both observers and they save the notifications.
+                plan.Attach(new StudentNotifier());
+                plan.Attach(new AdviserNotifier());
+            }
+            return plan;
         }
 
         private void LoadPlanForReview()
         {
             CoursePlan plan = CurrentPlan();
-            string status = plan == null ? null : plan.GetStatus();
-            lblPlanStatus.Text = string.IsNullOrEmpty(status) ? "No plan submitted" : status;
             gridPlan.Rows.Clear();
             txtRemarks.Clear();
+
+            if (plan == null)
+            {
+                lblPlanStatus.Text = "No plan submitted";
+                btnApprove.Enabled = btnModify.Enabled = false;
+                return;
+            }
+
+            lblPlanStatus.Text = "Plan #" + plan.PlanId + " - " + plan.GetStatus();
+            foreach (CoursePlanItem item in plan.Items)
+            {
+                gridPlan.Rows.Add(item.m_Course.CourseCode, item.m_Course.Title,
+                    item.m_Course.CreditHours, item.IsRecommended ? "Yes" : "No");
+            }
+            // Only a submitted plan is waiting for a decision. For a decided plan the box
+            // shows the remarks already given; for a new one it starts empty.
+            bool waiting = string.Equals(plan.GetStatus(), "Submitted", StringComparison.OrdinalIgnoreCase);
+            btnApprove.Enabled = btnModify.Enabled = waiting;
+            txtRemarks.Text = waiting ? "" : (plan.AdviserRemarks ?? "");
         }
 
         /// <summary>True if the student has a plan the adviser can act on; otherwise tells the adviser why not.</summary>
@@ -146,22 +178,25 @@ namespace SCAIS.Forms
 
         private void btnApprove_Click(object sender, EventArgs e)
         {
-            CoursePlan plan = CurrentPlan();
-            if (!HasPlanToReview(plan))
+            CoursePlan plan = null;
+            if (!UiStyle.Run(this, () => plan = CurrentPlan()) || !HasPlanToReview(plan))
             {
                 return;
             }
 
-            adviser.ApproveCoursePlan(plan, txtRemarks.Text.Trim());
+            if (!UiStyle.Run(this, () => adviser.ApproveCoursePlan(plan, txtRemarks.Text.Trim())))
+            {
+                return;
+            }
             MessageBox.Show("Course plan approved. The student has been notified.", "Approved",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-            LoadPlanForReview();
+            UiStyle.Run(this, LoadPlanForReview);
         }
 
         private void btnModify_Click(object sender, EventArgs e)
         {
-            CoursePlan plan = CurrentPlan();
-            if (!HasPlanToReview(plan))
+            CoursePlan plan = null;
+            if (!UiStyle.Run(this, () => plan = CurrentPlan()) || !HasPlanToReview(plan))
             {
                 return;
             }
@@ -175,10 +210,13 @@ namespace SCAIS.Forms
                 return;
             }
 
-            adviser.ModifyCoursePlan(plan, remarks);
+            if (!UiStyle.Run(this, () => adviser.ModifyCoursePlan(plan, remarks)))
+            {
+                return;
+            }
             MessageBox.Show("Course plan sent back with your remarks.", "Plan modified",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-            LoadPlanForReview();
+            UiStyle.Run(this, LoadPlanForReview);
         }
 
         // ------------------------------------------------------------------
@@ -198,7 +236,11 @@ namespace SCAIS.Forms
                 return;
             }
 
-            ReportResult result = report.Build(selectedStudent, adviser.ViewAdviseeHistory(selectedStudent));
+            ReportResult result = null;
+            if (!UiStyle.Run(this, () => result = report.Build(selectedStudent, adviser.ViewAdviseeHistory(selectedStudent))))
+            {
+                return;
+            }
             ClearReport();
             gridReport.DataSource = result.Table;
             lblReportSummary.Text = result.Summary;

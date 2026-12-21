@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.IO;
 using System.Text;
 
@@ -144,41 +145,278 @@ public class Student : User
         return academicRecord;
     }
 
+    // ------------------------------------------------------------------
+    // Student use cases used by the Student Dashboard (Yusuf)
+    // ------------------------------------------------------------------
+
+    /// <summary>Track Course Status: every course on the record with its status and grade.</summary>
     public List<Enrollment> ViewCourseStatus()
     {
-
-        return null;
+        return ViewAcademicRecord();
     }
 
+    /// <summary>
+    /// Courses the student can take in the planning semester (the newest semester that has
+    /// offerings). A course is eligible when it is offered, the student has not passed it or
+    /// is not already taking it, and EligibilityChecker finds every prerequisite passed.
+    /// A corequisite counts as met if it is passed or offered in the same semester, because
+    /// the student can add both to the plan; SubmitCoursePlan then makes sure they do.
+    /// </summary>
     public List<Course> ViewEligibleCourses()
     {
+        List<Enrollment> record = ViewAcademicRecord();
+        List<int> passedIds = new List<int>();
+        List<int> currentIds = new List<int>();
 
-        return null;
+        foreach (Enrollment enrollment in record)
+        {
+            int courseId = enrollment.m_CourseOffering.m_Course.CourseId;
+            if (enrollment.IsPassed())
+                passedIds.Add(courseId);
+            else if (!string.Equals(enrollment.Status, "Completed", StringComparison.OrdinalIgnoreCase))
+                currentIds.Add(courseId); // in progress or pending: already registered
+        }
+
+        List<Course> offered = GetOfferedCourses();
+        List<int> offeredIds = offered.ConvertAll(c => c.CourseId);
+
+        EligibilityChecker checker = new EligibilityChecker();
+        List<Course> eligible = new List<Course>();
+
+        foreach (Course course in offered)
+        {
+            if (currentIds.Contains(course.CourseId))
+                continue;
+
+            var result = checker.ValidateCourse(
+                course, passedIds, course.GetPrerequisites(), course.GetCorequisites(), offeredIds);
+
+            if (result.IsEligible)
+                eligible.Add(course);
+        }
+
+        return eligible;
     }
 
-    /// 
-    /// <param name="p"></param>
+    /// <summary>
+    /// Saves the plan and its courses, then sets the status to "Submitted".
+    /// SetStatus() calls Notify(), so every observer attached to the plan
+    /// (StudentNotifier, AdviserNotifier) is told about the new plan.
+    /// </summary>
     public void SubmitCoursePlan(CoursePlan p)
     {
+        if (p == null)
+            throw new ArgumentNullException(nameof(p));
 
+        if (p.Items.Count == 0)
+            throw new InvalidOperationException("Select at least one course for the plan.");
+
+        CoursePlan latest = ViewApprovedCourses();
+        if (latest != null && string.Equals(latest.Status, "Submitted", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "You already have a plan waiting for your adviser's review.");
+
+        // Every course must still be eligible, and corequisites must be in the same plan.
+        List<Course> eligible = ViewEligibleCourses();
+        List<int> eligibleIds = eligible.ConvertAll(c => c.CourseId);
+        List<int> plannedIds = new List<int>();
+        foreach (CoursePlanItem item in p.Items)
+            plannedIds.Add(item.m_Course.CourseId);
+
+        List<int> passedIds = new List<int>();
+        foreach (Enrollment enrollment in ViewAcademicRecord())
+            if (enrollment.IsPassed())
+                passedIds.Add(enrollment.m_CourseOffering.m_Course.CourseId);
+
+        EligibilityChecker checker = new EligibilityChecker();
+        foreach (CoursePlanItem item in p.Items)
+        {
+            Course course = item.m_Course;
+            if (!eligibleIds.Contains(course.CourseId))
+                throw new InvalidOperationException(course.CourseCode + " is not eligible this semester.");
+
+            var result = checker.ValidateCourse(
+                course, passedIds, course.GetPrerequisites(), course.GetCorequisites(), plannedIds);
+            if (!result.IsEligible)
+                throw new InvalidOperationException(course.CourseCode + ": " + result.Warning);
+        }
+
+        int semesterId = GetPlanningSemesterId();
+        int studentId = GetStudentId();
+
+        // Plan and items are saved together: if one insert fails, nothing is saved.
+        using (SqlConnection conn = SCAIS.DataAccess.DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            using (SqlTransaction tx = conn.BeginTransaction())
+            {
+                SqlCommand insertPlan = new SqlCommand(
+                    @"INSERT INTO CoursePlans (studentId, submitDate, status, adviserRemarks)
+                      OUTPUT INSERTED.planId
+                      VALUES (@StudentId, GETDATE(), 'Submitted', '')", conn, tx);
+                insertPlan.Parameters.AddWithValue("@StudentId", studentId);
+                int planId = Convert.ToInt32(insertPlan.ExecuteScalar());
+
+                foreach (CoursePlanItem item in p.Items)
+                {
+                    SqlCommand insertItem = new SqlCommand(
+                        @"INSERT INTO CoursePlanItems (planId, offeringId, isRecommended)
+                          SELECT TOP 1 @PlanId, offeringId, @IsRecommended
+                          FROM CourseOfferings
+                          WHERE courseId = @CourseId AND semesterId = @SemesterId
+                          ORDER BY offeringId", conn, tx);
+                    insertItem.Parameters.AddWithValue("@PlanId", planId);
+                    insertItem.Parameters.AddWithValue("@IsRecommended", item.IsRecommended);
+                    insertItem.Parameters.AddWithValue("@CourseId", item.m_Course.CourseId);
+                    insertItem.Parameters.AddWithValue("@SemesterId", semesterId);
+                    if (insertItem.ExecuteNonQuery() != 1)
+                        throw new InvalidOperationException(item.m_Course.CourseCode + " is not offered this semester.");
+                }
+
+                tx.Commit();
+                p.PlanId = planId;
+            }
+        }
+
+        p.SubmitDate = DateTime.Now;
+        p.SetStatus("Submitted"); // Observer pattern: notifies the attached observers
     }
 
+    /// <summary>
+    /// The student's latest course plan with its courses, status and adviser remarks,
+    /// or null if the student has never submitted one.
+    /// </summary>
     public CoursePlan ViewApprovedCourses()
     {
+        DataTable plans = SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+            @"SELECT TOP 1 planId, status, adviserRemarks
+              FROM CoursePlans
+              WHERE studentId = @StudentId
+              ORDER BY submitDate DESC, planId DESC",
+            new[] { new SqlParameter("@StudentId", GetStudentId()) });
 
-        return null;
+        if (plans.Rows.Count == 0)
+            return null;
+
+        DataRow row = plans.Rows[0];
+        CoursePlan plan = new CoursePlan
+        {
+            PlanId = Convert.ToInt32(row["planId"]),
+            Status = row["status"].ToString(),
+            AdviserRemarks = row["adviserRemarks"] == DBNull.Value ? null : row["adviserRemarks"].ToString()
+        };
+
+        DataTable items = new SCAIS.DataAccess.CoursePlanItemRepository().GetItemsByPlan(plan.PlanId);
+        foreach (DataRow item in items.Rows)
+        {
+            plan.AddItem(new CoursePlanItem
+            {
+                PlanItemId = Convert.ToInt32(item["planItemId"]),
+                IsRecommended = Convert.ToBoolean(item["isRecommended"]),
+                m_Course = new Course
+                {
+                    CourseId = Convert.ToInt32(item["courseId"]),
+                    CourseCode = item["courseCode"].ToString(),
+                    Title = item["title"].ToString(),
+                    CreditHours = Convert.ToInt32(item["creditHours"])
+                }
+            });
+        }
+
+        return plan;
     }
 
+    /// <summary>The student's notifications, newest first.</summary>
     public List<Notification> ViewNotifications()
     {
+        DataTable rows = SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+            @"SELECT notificationId, message, isRead
+              FROM Notifications
+              WHERE userId = @UserId
+              ORDER BY dateSent DESC, notificationId DESC",
+            new[] { new SqlParameter("@UserId", UserId) });
 
-        return null;
+        List<Notification> notifications = new List<Notification>();
+        foreach (DataRow row in rows.Rows)
+        {
+            Notification n = new Notification(row["message"].ToString());
+            n.NotificationId = Convert.ToInt32(row["notificationId"]);
+            n.IsRead = Convert.ToBoolean(row["isRead"]);
+            notifications.Add(n);
+        }
+        return notifications;
     }
 
+    /// <summary>Remarks the adviser left on the latest plan ("" if none).</summary>
     public string ViewAdviserRemarks()
     {
+        CoursePlan plan = ViewApprovedCourses();
+        return plan == null || plan.AdviserRemarks == null ? "" : plan.AdviserRemarks;
+    }
 
-        return "";
+    /// <summary>Name of the student's specialization, or "" if none is set.</summary>
+    public string GetSpecializationName()
+    {
+        DataTable t = SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+            @"SELECT sp.name FROM Students s
+              INNER JOIN Specializations sp ON s.specializationId = sp.specializationId
+              WHERE s.userId = @UserId",
+            new[] { new SqlParameter("@UserId", UserId) });
+        return t.Rows.Count == 1 ? t.Rows[0]["name"].ToString() : "";
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+
+    /// <summary>Students.studentId for this user (the User object only knows userId).</summary>
+    private int GetStudentId()
+    {
+        if (UserId <= 0)
+            throw new InvalidOperationException("A valid student UserId is required.");
+
+        DataTable t = new SCAIS.DataAccess.StudentRepository().GetStudentByUserId(UserId);
+        if (t.Rows.Count != 1)
+            throw new InvalidOperationException("Student record could not be found.");
+        return Convert.ToInt32(t.Rows[0]["studentId"]);
+    }
+
+    /// <summary>The semester students are planning for: the newest one that has offerings.</summary>
+    private static int GetPlanningSemesterId()
+    {
+        DataTable t = SCAIS.DataAccess.DatabaseHelper.ExecuteQuery(
+            @"SELECT TOP 1 s.semesterId
+              FROM Semesters s
+              WHERE EXISTS (SELECT 1 FROM CourseOfferings co WHERE co.semesterId = s.semesterId)
+              ORDER BY s.startDate DESC");
+        if (t.Rows.Count == 0)
+            throw new InvalidOperationException("No course offerings have been defined yet.");
+        return Convert.ToInt32(t.Rows[0]["semesterId"]);
+    }
+
+    /// <summary>Courses offered in the planning semester (each course once).</summary>
+    private static List<Course> GetOfferedCourses()
+    {
+        DataTable rows = new SCAIS.DataAccess.CourseOfferingRepository()
+            .GetOfferingsBySemester(GetPlanningSemesterId());
+
+        List<Course> courses = new List<Course>();
+        List<int> seen = new List<int>();
+        foreach (DataRow row in rows.Rows)
+        {
+            int courseId = Convert.ToInt32(row["courseId"]);
+            if (seen.Contains(courseId))
+                continue;
+            seen.Add(courseId);
+            courses.Add(new Course
+            {
+                CourseId = courseId,
+                CourseCode = row["courseCode"].ToString(),
+                Title = row["title"].ToString(),
+                CreditHours = Convert.ToInt32(row["creditHours"])
+            });
+        }
+        return courses;
     }
 
 }//end Student

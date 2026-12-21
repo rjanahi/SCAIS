@@ -7,6 +7,7 @@
 ///////////////////////////////////////////////////////////
 
 using System;
+using System.Collections.Generic;
 
 
 
@@ -19,6 +20,7 @@ public class CoursePlan : Subject
     private string adviserRemarks;
     public CoursePlanItem m_CoursePlanItem;
     public Semester m_Semester;
+    private readonly List<CoursePlanItem> items = new List<CoursePlanItem>();
 
     public CoursePlan()
     {
@@ -68,6 +70,19 @@ public class CoursePlan : Subject
             if (!string.IsNullOrWhiteSpace(value))
                 adviserRemarks = value.Trim();
         }
+    }
+
+    /// <summary>The courses in this plan (a plan has one or more CoursePlanItems).</summary>
+    public List<CoursePlanItem> Items
+    {
+        get { return items; }
+    }
+
+    public void AddItem(CoursePlanItem item)
+    {
+        if (item == null || item.m_Course == null)
+            throw new ArgumentException("A plan item needs a course.");
+        items.Add(item);
     }
 
     public override string GetStatus() { return status; }

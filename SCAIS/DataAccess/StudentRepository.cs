@@ -8,7 +8,9 @@ namespace SCAIS.DataAccess
     {
         public DataTable GetAllStudents()
         {
-            return DatabaseHelper.ExecuteQuery("SELECT * FROM Students");
+            return DatabaseHelper.ExecuteQuery(
+                @"SELECT s.*, u.fullName, u.email, u.username
+                  FROM Students s INNER JOIN Users u ON s.userId = u.userId");
         }
 
         public DataTable GetStudentById(int studentId)

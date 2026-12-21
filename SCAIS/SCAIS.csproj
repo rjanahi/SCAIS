@@ -89,6 +89,7 @@
     <Compile Include="DataAccess\UserRepository.cs" />
     <Compile Include="EligibilityChecker.cs" />
     <Compile Include="Enrollment.cs" />
+    <Compile Include="Data\AdminLookups.cs" />
     <Compile Include="Data\LoginService.cs" />
     <Compile Include="Forms\AdminDashboardForm.cs">
       <SubType>Form</SubType>

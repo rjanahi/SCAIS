@@ -1,37 +1,87 @@
 using System;
+using System.Data;
+using System.Data.SqlClient;
+using SCAIS.DataAccess;
 
 namespace SCAIS.Data
 {
     /// <summary>
-    /// Checks a username and password and returns the user's role.
-    ///
-    /// TEMPORARY: this is a stand-in so the login screen and dashboards can be
-    /// tested before the database exists. Fatima's data access layer should
-    /// replace the body of <see cref="GetRole"/> with a parameterised query
-    /// on the Users table. The method signature can stay the same, so
-    /// LoginForm does not need to change.
+    /// Checks a username and password against the Users table and fills in the
+    /// logged-in User object. The login screen only calls these two methods, so it
+    /// never writes SQL itself (UI layer -> data access layer).
     /// </summary>
     public static class LoginService
     {
         /// <summary>
-        /// Returns "Student", "Adviser" or "Administrator" (the role names
-        /// ConcreteUserFactory understands), or null if the login is wrong.
+        /// Returns the user's row (userId, username, fullName, email, role),
+        /// or null if the username or password is wrong. The query is parameterised,
+        /// so typing SQL into the login box cannot change it.
         /// </summary>
-        public static string GetRole(string username, string password)
+        public static DataRow FindUser(string username, string password)
         {
-            // TODO(Fatima): replace with a database lookup.
-            // Demo accounts for UI testing only - remove once the DB is ready.
-            if (password != "demo")
+            const string query = @"SELECT userId, username, fullName, email, role
+                                   FROM Users
+                                   WHERE username = @Username AND password = @Password";
+
+            DataTable result = DatabaseHelper.ExecuteQuery(query, new[]
             {
-                return null;
+                new SqlParameter("@Username", username),
+                new SqlParameter("@Password", password)
+            });
+
+            return result.Rows.Count == 1 ? result.Rows[0] : null;
+        }
+
+        /// <summary>
+        /// Copies the user's details onto the object the factory created, then adds the
+        /// fields that belong only to that role (student number, staff number, ...).
+        /// </summary>
+        public static void FillUser(User user, DataRow row)
+        {
+            user.UserId = Convert.ToInt32(row["userId"]);
+            user.Username = row["username"].ToString();
+            user.FullName = row["fullName"].ToString();
+            user.Email = row["email"].ToString();
+
+            SqlParameter[] byUser = { new SqlParameter("@UserId", user.UserId) };
+
+            Student student = user as Student;
+            if (student != null)
+            {
+                DataTable t = DatabaseHelper.ExecuteQuery(
+                    "SELECT studentNo, gpa, yearLevel FROM Students WHERE userId = @UserId", byUser);
+                if (t.Rows.Count == 1)
+                {
+                    student.StudentNo = t.Rows[0]["studentNo"].ToString();
+                    student.GPA = Convert.ToDouble(t.Rows[0]["gpa"]);
+                    student.YearLevel = Convert.ToInt32(t.Rows[0]["yearLevel"]);
+                }
+                return;
             }
 
-            switch (username.ToLowerInvariant())
+            Adviser adviser = user as Adviser;
+            if (adviser != null)
             {
-                case "student": return "Student";
-                case "adviser": return "Adviser";
-                case "admin":   return "Administrator";
-                default:        return null;
+                DataTable t = DatabaseHelper.ExecuteQuery(
+                    "SELECT staffNo, department, officeNo FROM Advisers WHERE userId = @UserId", byUser);
+                if (t.Rows.Count == 1)
+                {
+                    adviser.StaffNo = t.Rows[0]["staffNo"].ToString();
+                    adviser.Department = t.Rows[0]["department"].ToString();
+                    adviser.OfficeNo = t.Rows[0]["officeNo"].ToString();
+                }
+                return;
+            }
+
+            Administrator admin = user as Administrator;
+            if (admin != null)
+            {
+                DataTable t = DatabaseHelper.ExecuteQuery(
+                    "SELECT staffNo FROM Administrators WHERE userId = @UserId", byUser);
+                if (t.Rows.Count == 1)
+                {
+                    admin.StaffNo = t.Rows[0]["staffNo"].ToString();
+                }
             }
         }
     }

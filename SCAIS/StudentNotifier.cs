@@ -7,6 +7,7 @@
 ///////////////////////////////////////////////////////////
 
 using System;
+using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
@@ -27,8 +28,16 @@ public class StudentNotifier : IObserver {
     /// <param name="planId"></param>
     /// <param name="newStatus"></param>
     public void Update(int planId, string newStatus) { 
-        Notification n = new Notification("Your course plan #" + planId + " is now " + newStatus); 
-        Console.WriteLine("[Student] " + n.GetMessage()); 
+        Notification n = new Notification("Your course plan #" + planId + " is now " + newStatus + ".");
+        Console.WriteLine("[Student] " + n.GetMessage());
+
+        // Save it for the student who owns the plan, so it shows on their Notifications tab.
+        SCAIS.DataAccess.DatabaseHelper.ExecuteNonQuery(
+            @"INSERT INTO Notifications (userId, message, dateSent, isRead)
+              SELECT s.userId, @Message, GETDATE(), 0
+              FROM CoursePlans cp INNER JOIN Students s ON cp.studentId = s.studentId
+              WHERE cp.planId = @PlanId",
+            new[] { new SqlParameter("@Message", n.GetMessage()), new SqlParameter("@PlanId", planId) });
     }
 
 }//end StudentNotifier

@@ -7,6 +7,7 @@
 ///////////////////////////////////////////////////////////
 
 using System;
+using System.Data.SqlClient;
 
 
 
@@ -28,7 +29,18 @@ public class AdviserNotifier : IObserver
     /// <param name="newStatus"></param>
     public void Update(int planId, string newStatus)
     {
-        Console.WriteLine("[Adviser] Course plan #" + planId + " status: " + newStatus);
+        Notification n = new Notification("Course plan #" + planId + " status: " + newStatus + ".");
+        Console.WriteLine("[Adviser] " + n.GetMessage());
+
+        // Save it for the adviser of the student who owns the plan.
+        SCAIS.DataAccess.DatabaseHelper.ExecuteNonQuery(
+            @"INSERT INTO Notifications (userId, message, dateSent, isRead)
+              SELECT a.userId, @Message, GETDATE(), 0
+              FROM CoursePlans cp
+              INNER JOIN Students s ON cp.studentId = s.studentId
+              INNER JOIN Advisers a ON s.adviserId = a.adviserId
+              WHERE cp.planId = @PlanId",
+            new[] { new SqlParameter("@Message", n.GetMessage()), new SqlParameter("@PlanId", planId) });
     }
 
 

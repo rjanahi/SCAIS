@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using SCAIS.Reports;
 
 namespace SCAIS.Forms
 {
@@ -8,13 +9,14 @@ namespace SCAIS.Forms
     /// Student home screen. One tab per student use case:
     ///  - Academic Record: completed / in-progress / pending courses (Track Course Status)
     ///  - Eligible Courses: courses whose prerequisites and corequisites are met; tick and submit
-    ///  - My Course Plan: plan status, approved courses and the adviser's remarks
+    ///  - My Course Plan: plan status, its courses and the adviser's remarks
     ///  - Notifications: messages created by the Observer pattern when the plan status changes
-    /// All data comes from the Student object (team domain classes), never from the form itself.
+    /// All data comes from the Student object (domain layer), never from SQL in the form.
     /// </summary>
     public partial class StudentDashboardForm : DashboardBaseForm
     {
         private readonly Student student;
+        private List<Enrollment> record = new List<Enrollment>();
 
         public StudentDashboardForm(Student student)
         {
@@ -22,15 +24,33 @@ namespace SCAIS.Forms
             this.student = student;
             ShowSignedInUser("Student", student);
 
-            UiStyle.SetupGrid(gridRecord, "Course", "Grade", "Status");
-            UiStyle.SetupGrid(gridEligible, "Course Code", "Title", "Credits", "Type", "Warning");
+            UiStyle.SetupGrid(gridRecord, "Course Code", "Title", "Credits", "Grade", "Status");
+            UiStyle.SetupGrid(gridEligible, "Course Code", "Title", "Credits", "Note");
             UiStyle.AddSelectColumn(gridEligible);
             UiStyle.SetupGrid(gridApproved, "Course Code", "Title", "Credits", "Recommended by adviser");
 
-            cboStatusFilter.SelectedIndex = 0; // "All courses" - also triggers LoadAcademicRecord()
-            LoadEligibleCourses();
-            LoadCoursePlan();
-            LoadNotifications();
+            RefreshAll();
+        }
+
+        /// <summary>Reloads every tab from the database.</summary>
+        private void RefreshAll()
+        {
+            UiStyle.Run(this, () =>
+            {
+                record = UiStyle.OrEmpty(student.ViewCourseStatus());
+                if (cboStatusFilter.SelectedIndex < 0)
+                {
+                    cboStatusFilter.SelectedIndex = 0; // "All courses" - triggers ShowAcademicRecord()
+                }
+                else
+                {
+                    ShowAcademicRecord();
+                }
+
+                LoadEligibleCourses();
+                LoadCoursePlan();
+                LoadNotifications();
+            });
         }
 
         // ------------------------------------------------------------------
@@ -38,30 +58,32 @@ namespace SCAIS.Forms
         // ------------------------------------------------------------------
 
         /// <summary>Fills the record grid, showing only the status picked in the filter box.</summary>
-        private void LoadAcademicRecord()
+        private void ShowAcademicRecord()
         {
             gridRecord.Rows.Clear();
             bool showAll = cboStatusFilter.SelectedIndex <= 0;
 
-            foreach (Enrollment enrollment in UiStyle.OrEmpty(student.ViewCourseStatus()))
+            foreach (Enrollment enrollment in record)
             {
                 if (enrollment == null)
                 {
                     continue;
                 }
 
-                if (showAll || string.Equals(enrollment.Status, cboStatusFilter.Text, StringComparison.OrdinalIgnoreCase))
+                // GroupOf turns database values such as "In-Progress" into the filter's "In Progress".
+                string group = EnrollmentReport.GroupOf(enrollment);
+                if (showAll || group == cboStatusFilter.Text)
                 {
-                    // TODO(Reem): add Course Code / Title / Credits / Semester columns once Course and
-                    // Semester expose public properties (read via enrollment.m_CourseOffering.m_Course).
-                    gridRecord.Rows.Add("", enrollment.Grade, enrollment.Status);
+                    Course course = enrollment.m_CourseOffering.m_Course;
+                    gridRecord.Rows.Add(course.CourseCode, course.Title, course.CreditHours,
+                        enrollment.Grade ?? "", group);
                 }
             }
         }
 
         private void cboStatusFilter_SelectedIndexChanged(object sender, EventArgs e)
         {
-            LoadAcademicRecord();
+            ShowAcademicRecord();
         }
 
         // ------------------------------------------------------------------
@@ -72,19 +94,42 @@ namespace SCAIS.Forms
         private void LoadEligibleCourses()
         {
             gridEligible.Rows.Clear();
-            EligibilityChecker checker = new EligibilityChecker();
 
             foreach (Course course in UiStyle.OrEmpty(student.ViewEligibleCourses()))
             {
-                if (course == null)
-                {
-                    continue;
-                }
-
-                string warning = checker.GetWarning(student, course);
-                // TODO(Reem): Course needs public properties (CourseCode, Title, CreditHours) and a course type.
-                gridEligible.Rows.Add(false, "", "", "", "", warning);
+                int row = gridEligible.Rows.Add(false, course.CourseCode, course.Title, course.CreditHours,
+                    CorequisiteNote(course));
+                gridEligible.Rows[row].Tag = course; // remember which Course this row shows
             }
+
+            btnSubmit.Enabled = gridEligible.Rows.Count > 0;
+        }
+
+        /// <summary>Tells the student which courses must go in the same plan as this one.</summary>
+        private string CorequisiteNote(Course course)
+        {
+            List<string> needed = new List<string>();
+            foreach (Course coreq in course.GetCorequisites())
+            {
+                if (!HasPassed(coreq.CourseId))
+                {
+                    needed.Add(coreq.CourseCode);
+                }
+            }
+
+            return needed.Count == 0 ? "" : "Take together with " + string.Join(", ", needed);
+        }
+
+        private bool HasPassed(int courseId)
+        {
+            foreach (Enrollment enrollment in record)
+            {
+                if (enrollment.IsPassed() && enrollment.m_CourseOffering.m_Course.CourseId == courseId)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void btnSubmit_Click(object sender, EventArgs e)
@@ -92,16 +137,16 @@ namespace SCAIS.Forms
             // Commit the tick box the user just clicked, otherwise its value is not saved yet.
             gridEligible.EndEdit();
 
-            List<DataGridViewRow> selected = new List<DataGridViewRow>();
+            CoursePlan plan = new CoursePlan();
             foreach (DataGridViewRow row in gridEligible.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["colSelect"].Value))
                 {
-                    selected.Add(row);
+                    plan.AddItem(new CoursePlanItem { m_Course = (Course)row.Tag });
                 }
             }
 
-            if (selected.Count == 0)
+            if (plan.Items.Count == 0)
             {
                 MessageBox.Show("Tick at least one course before submitting.", "Nothing selected",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -109,17 +154,19 @@ namespace SCAIS.Forms
             }
 
             // Observer pattern: both notifiers are told automatically when the plan status changes.
-            CoursePlan plan = new CoursePlan();
             plan.Attach(new StudentNotifier());
             plan.Attach(new AdviserNotifier());
 
-            // TODO(Reem): CoursePlan needs a way to add the selected courses (e.g. AddItem(Course)).
-            student.SubmitCoursePlan(plan);
+            bool submitted = UiStyle.Run(this, () => student.SubmitCoursePlan(plan));
+            if (!submitted)
+            {
+                return;
+            }
 
             MessageBox.Show("Your course plan was submitted to your adviser.", "Submitted",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-            LoadCoursePlan();
-            LoadNotifications();
+            RefreshAll();
+            tabMain.SelectedTab = tabPlan;
         }
 
         // ------------------------------------------------------------------
@@ -130,11 +177,17 @@ namespace SCAIS.Forms
         private void LoadCoursePlan()
         {
             CoursePlan plan = student.ViewApprovedCourses();
-            string status = plan == null ? null : plan.GetStatus();
-            lblPlanStatus.Text = string.IsNullOrEmpty(status) ? "No plan submitted yet" : status;
+            lblPlanStatus.Text = plan == null ? "No plan submitted yet" : plan.GetStatus();
 
             gridApproved.Rows.Clear();
-            // TODO(Reem): fill gridApproved from the plan's CoursePlanItem(s) once Course exposes its properties.
+            if (plan != null)
+            {
+                foreach (CoursePlanItem item in plan.Items)
+                {
+                    gridApproved.Rows.Add(item.m_Course.CourseCode, item.m_Course.Title,
+                        item.m_Course.CreditHours, item.IsRecommended ? "Yes" : "No");
+                }
+            }
 
             string remarks = student.ViewAdviserRemarks();
             txtRemarks.Text = string.IsNullOrEmpty(remarks) ? "No remarks from your adviser yet." : remarks;
@@ -149,8 +202,8 @@ namespace SCAIS.Forms
             lstNotifications.Items.Clear();
             foreach (Notification notification in UiStyle.OrEmpty(student.ViewNotifications()))
             {
-                // TODO(Reem): Notification needs a public Message property (and DateSent) to show the text.
-                lstNotifications.Items.Add("New notification");
+                string prefix = notification.IsRead ? "" : "[New] ";
+                lstNotifications.Items.Add(prefix + notification.GetMessage());
             }
 
             if (lstNotifications.Items.Count == 0)

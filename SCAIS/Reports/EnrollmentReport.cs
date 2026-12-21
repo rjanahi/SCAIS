@@ -62,6 +62,7 @@ namespace SCAIS.Reports
             }
 
             if (status.Equals(InProgress, StringComparison.OrdinalIgnoreCase) ||
+                status.Equals("In-Progress", StringComparison.OrdinalIgnoreCase) ||
                 status.Equals("InProgress", StringComparison.OrdinalIgnoreCase) ||
                 status.Equals("Enrolled", StringComparison.OrdinalIgnoreCase))
             {
@@ -71,14 +72,33 @@ namespace SCAIS.Reports
             return Pending;
         }
 
-        /// <summary>
-        /// Course name for a row. Read through Enrollment -> CourseOffering -> Course.
-        /// TODO(Reem): return course.CourseCode + " " + course.Title once Course has those
-        /// public properties on main.
-        /// </summary>
+        /// <summary>The enrollment's course, read through Enrollment -> CourseOffering -> Course.</summary>
+        protected static Course CourseOf(Enrollment enrollment)
+        {
+            return enrollment.m_CourseOffering == null ? null : enrollment.m_CourseOffering.m_Course;
+        }
+
+        /// <summary>Course code and title for a row, e.g. "IT6003 Programming 1".</summary>
         protected static string CourseName(Enrollment enrollment)
         {
-            return "";
+            Course course = CourseOf(enrollment);
+            return course == null ? "" : (course.CourseCode + " " + course.Title).Trim();
+        }
+
+        /// <summary>Credit hours of the enrollment's course (0 if unknown).</summary>
+        protected static int Credits(Enrollment enrollment)
+        {
+            Course course = CourseOf(enrollment);
+            return course == null ? 0 : course.CreditHours;
+        }
+
+        /// <summary>
+        /// Groups the three status names the screens use, so the Student Dashboard filter
+        /// and the reports agree ("In-Progress" in the database shows as "In Progress").
+        /// </summary>
+        public static string GroupOf(Enrollment enrollment)
+        {
+            return StatusGroup(enrollment);
         }
     }
 }

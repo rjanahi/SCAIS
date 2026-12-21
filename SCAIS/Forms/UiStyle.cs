@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -69,6 +71,33 @@ namespace SCAIS.Forms
         public static List<T> OrEmpty<T>(List<T> list)
         {
             return list ?? new List<T>();
+        }
+
+        /// <summary>
+        /// Runs a domain call and shows any problem in a message box instead of crashing.
+        /// Business rules throw InvalidOperationException / ArgumentException with a message
+        /// meant for the user (for example "Missing prerequisite: Programming 1"), so that
+        /// message is shown as it is. Returns true if the action finished without an error.
+        /// </summary>
+        public static bool Run(IWin32Window owner, Action action)
+        {
+            try
+            {
+                action();
+                return true;
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(owner, "The database could not be reached.\n\n" + ex.Message,
+                    "Database error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException
+                                       || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show(owner, ex.Message, "Cannot continue",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            return false;
         }
 
         private static string ColumnName(string header)

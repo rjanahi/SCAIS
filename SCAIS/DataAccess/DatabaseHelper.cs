@@ -6,8 +6,9 @@ namespace SCAIS.DataAccess
 {
     public class DatabaseHelper
     {
-        //Change based on the device used
-        private static readonly string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=C:\Users\Computia.ME\Desktop\OOD\Project\SCAIS\SCAIS\Database.mdf;Integrated Security=True";
+        // |DataDirectory| is the folder the program runs from (bin\Debug). The project copies
+        // Database.mdf there on build, so this works on every team member's PC without editing.
+        private static readonly string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\Database.mdf;Integrated Security=True;Connect Timeout=30";
 
         public static SqlConnection GetConnection()
         {

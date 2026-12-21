@@ -5,8 +5,9 @@ using System.Data;
 namespace SCAIS.Reports
 {
     /// <summary>
-    /// Report 2 - Grade summary: how many completed courses received each grade (A-F),
-    /// the share of completed courses passed, and an unweighted grade point average.
+    /// Report 2 - Grade summary: how many completed courses received each grade band (A-F,
+    /// where A includes A+ and A-), the share of completed courses passed, and the grade
+    /// point average weighted by credit hours.
     /// Helps the adviser see whether a student is ready for harder courses.
     /// </summary>
     public class GradeSummaryReport : EnrollmentReport
@@ -21,7 +22,7 @@ namespace SCAIS.Reports
         protected override DataTable CreateTable()
         {
             DataTable table = new DataTable("GradeSummary");
-            table.Columns.Add("Grade");
+            table.Columns.Add("Grade band");
             table.Columns.Add("Courses", typeof(int));
             table.Columns.Add("Share of completed");
             return table;
@@ -35,7 +36,7 @@ namespace SCAIS.Reports
                 counts[grade] = 0;
             }
 
-            int completed = 0, passed = 0, graded = 0;
+            int completed = 0, passed = 0, gradedCredits = 0;
             double points = 0;
 
             foreach (Enrollment enrollment in enrollments)
@@ -52,11 +53,13 @@ namespace SCAIS.Reports
                 }
 
                 string grade = (enrollment.Grade ?? "").Trim().ToUpperInvariant();
-                if (counts.ContainsKey(grade))
+                string band = grade.Length == 0 ? "" : grade.Substring(0, 1);
+                if (counts.ContainsKey(band))
                 {
-                    counts[grade]++;
-                    points += GradePoints(grade);
-                    graded++;
+                    counts[band]++;
+                    int credits = Credits(enrollment) > 0 ? Credits(enrollment) : 1;
+                    points += GradePoints(grade) * credits;
+                    gradedCredits += credits;
                 }
             }
 
@@ -71,21 +74,29 @@ namespace SCAIS.Reports
                 return "No completed courses yet.";
             }
 
-            string average = graded == 0 ? "-" : (points / graded).ToString("0.00");
-            return string.Format("{0} completed courses, {1} passed ({2}%). Average grade points: {3} (not weighted by credits).",
+            string average = gradedCredits == 0 ? "-" : (points / gradedCredits).ToString("0.00");
+            return string.Format("{0} completed courses, {1} passed ({2}%). GPA from these grades: {3} (weighted by credit hours).",
                 completed, passed, Math.Round(100.0 * passed / completed), average);
         }
 
-        /// <summary>Standard 4-point scale.</summary>
+        /// <summary>Standard 4-point scale with plus and minus grades.</summary>
         private static double GradePoints(string grade)
         {
             switch (grade)
             {
-                case "A": return 4.0;
-                case "B": return 3.0;
-                case "C": return 2.0;
-                case "D": return 1.0;
-                default:  return 0.0;
+                case "A+":
+                case "A":  return 4.0;
+                case "A-": return 3.7;
+                case "B+": return 3.3;
+                case "B":  return 3.0;
+                case "B-": return 2.7;
+                case "C+": return 2.3;
+                case "C":  return 2.0;
+                case "C-": return 1.7;
+                case "D+": return 1.3;
+                case "D":  return 1.0;
+                case "D-": return 0.7;
+                default:   return 0.0;
             }
         }
     }

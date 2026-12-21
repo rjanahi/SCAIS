@@ -1,7 +1,8 @@
-using SCAIS.Data;
 using System;
-using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Windows.Forms;
+using SCAIS.Data;
 
 namespace SCAIS.Forms
 {
@@ -46,8 +47,19 @@ namespace SCAIS.Forms
                 return;
             }
 
-            string role = LoginService.GetRole(username, password);
-            if (role == null)
+            DataRow account;
+            try
+            {
+                account = LoginService.FindUser(username, password);
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("Could not connect to the database.\n\n" + ex.Message, "Database error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (account == null)
             {
                 lblError.Text = "Incorrect username or password.";
                 txtPassword.Clear();
@@ -55,18 +67,28 @@ namespace SCAIS.Forms
                 return;
             }
 
+            string role = account["role"].ToString();
             UserFactory factory = FactoryFor(role);
             User user = factory == null ? null : factory.CreateUser(role);
             if (user == null)
             {
-                // The concrete factories must return a new Student / Adviser / Administrator.
-                lblError.Text = "The " + role + " account type is not available yet.";
+                lblError.Text = "The " + role + " account type is not supported.";
                 return;
             }
 
-            user.Username = username;
+            Form dashboard;
+            try
+            {
+                LoginService.FillUser(user, account);
+                dashboard = FormRouter.CreateDashboard(user);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not open your dashboard.\n\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-            Form dashboard = FormRouter.CreateDashboard(user);
             dashboard.FormClosed += Dashboard_FormClosed;
 
             Hide();
