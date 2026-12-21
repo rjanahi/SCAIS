@@ -53,8 +53,22 @@ namespace SCAIS.Data
                 if (t.Rows.Count == 1)
                 {
                     student.StudentNo = t.Rows[0]["studentNo"].ToString();
-                    student.GPA = Convert.ToDouble(t.Rows[0]["gpa"]);
-                    student.YearLevel = Convert.ToInt32(t.Rows[0]["yearLevel"]);
+
+                    // GPA is optional when creating a student.
+                    if (t.Rows[0]["gpa"] != DBNull.Value)
+                    {
+                        student.GPA = Convert.ToDouble(t.Rows[0]["gpa"]);
+                    }
+
+                    // Year level should be populated for a valid student profile.
+                    if (t.Rows[0]["yearLevel"] == DBNull.Value)
+                    {
+                        throw new InvalidOperationException(
+                            "Student profile is incomplete: year level is missing.");
+                    }
+
+                    student.YearLevel =
+                        Convert.ToInt32(t.Rows[0]["yearLevel"]);
                 }
                 return;
             }

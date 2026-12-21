@@ -103,5 +103,10 @@ namespace SCAIS.Forms
             Show();
             txtUsername.Focus();
         }
+
+        private void LoginForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

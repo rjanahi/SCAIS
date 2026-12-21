@@ -125,16 +125,28 @@ public class Adviser : User
                 continue;
 
             // Construct the existing Student domain object.
+
             Student student = new Student
             {
                 UserId = Convert.ToInt32(row["userId"]),
                 FullName = row["fullName"].ToString(),
                 Email = row["email"].ToString(),
                 Username = row["username"].ToString(),
-                StudentNo = row["studentNo"].ToString(),
-                YearLevel = Convert.ToInt32(row["yearLevel"]),
-                GPA = Convert.ToDouble(row["gpa"])
+                StudentNo = row["studentNo"].ToString()
             };
+
+            // Only convert values when they are not NULL.
+            if (row["yearLevel"] != DBNull.Value)
+            {
+                student.YearLevel =
+                    Convert.ToInt32(row["yearLevel"]);
+            }
+
+            if (row["gpa"] != DBNull.Value)
+            {
+                student.GPA =
+                    Convert.ToDouble(row["gpa"]);
+            }
 
             assignedAdvisees.Add(student);
         }
@@ -236,7 +248,6 @@ public class Adviser : User
 
         EnsureOwnedCoursePlan(p);
 
-        //TODO
     }
 
     /// 
@@ -271,10 +282,6 @@ public class Adviser : User
         EnsureOwnedCoursePlan(p);
         EnsurePlanIsSubmitted(p);
         EnsurePlanCoursesEligible(p);
-
-        // Record the adviser's remarks, if provided.
-        if (!string.IsNullOrWhiteSpace(remarks))
-            p.AdviserRemarks = remarks.Trim();
 
         CoursePlanRepository repository =
             new CoursePlanRepository();
@@ -562,15 +569,8 @@ public class Adviser : User
             throw new ArgumentException(
                 "Adviser remarks are required for modification.");
 
-        if (p == null)
-            throw new ArgumentNullException(nameof(p));
-
-        if (p.PlanId <= 0)
-            throw new ArgumentException("Invalid course plan ID.");
-
         EnsureOwnedCoursePlan(p);
         EnsurePlanIsSubmitted(p);
-        //TODO
 
         CoursePlanRepository repository =
             new CoursePlanRepository();
@@ -589,11 +589,9 @@ public class Adviser : User
                 "The database status may have changed.");
         }
 
-        // Record the adviser's modification remarks.
-        p.AdviserRemarks = remarks.Trim();
 
         // Mark the plan as requiring modifications.
-        p.AdviserRemarks = remarks;
+        p.AdviserRemarks = remarks.Trim();
         p.SetStatus("Modified");
     }
 
